@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yaşam Radarı — İnteraktif iPhone Widget Simülatörü (HUF)</title>
+  <style>
+    :root {
+      --bg-page: #07090d;
+      --bg-glow: rgba(99, 102, 241, 0.14);
+      --text-page: #e5e7eb;
+      --muted-page: #9ca3af;
+      --surface-ui: #121824;
+      --border-ui: #232d42;
+
+      --w-bg-top: #0b0e14;
+      --w-bg-bottom: #131a26;
+      --w-card: #171f2e;
+      --w-card-alt: #1d273a;
+      --w-card-hover: #232f45;
+      --w-border: #27324a;
+      --w-divider: #243047;
+      --w-text: #f4f7fb;
+      --w-sec: #8e9bb0;
+      --w-muted: #5e6c84;
+
+      --emerald: #22c55e;
+      --emerald-bg: #132f25;
+      --amber: #f59e0b;
+      --amber-bg: #312512;
+      --coral: #f43f5e;
+      --coral-bg: #341524;
+      --indigo: #6366f1;
+      --indigo-bg: #1e2242;
+      --ring-track: #232e45;
+      --bar-track: #232e45;
+    }
+
+    body.light {
+      --bg-page: #eaf0f6;
+      --bg-glow: rgba(79, 70, 229, 0.08);
+      --text-page: #111827;
+      --muted-page: #64748b;
+      --surface-ui: #ffffff;
+      --border-ui: #d5deea;
+
+      --w-bg-top: #f3f6fa;
+      --w-bg-bottom: #e8eef7;
+      --w-card: #ffffff;
+      --w-card-alt: #f8fafc;
+      --w-card-hover: #f1f5f9;
+      --w-border: #dce3ee;
+      --w-divider: #e2e8f0;
+      --w-text: #111827;
+      --w-sec: #64748b;
+      --w-muted: #94a3b8;
+
+      --emerald: #16a34a;
+      --emerald-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --coral: #e11d48;
+      --coral-bg: #ffe4e6;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --ring-track: #e2e8f0;
+      --bar-track: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -80px, var(--bg-glow), transparent 70%),
+        var(--bg-page);
+      color: var(--text-page);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 26px 20px 80px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .topbar-title h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .topbar-title p { font-size: 12.5px; color: var(--muted-page); margin-top: 3px; }
+
+    .controls-bar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--w-bg-top);
+      border: 1px solid var(--w-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--w-sec);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--w-text); }
+    .seg-btn.active {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    }
+
+    .action-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .act-btn {
+      border: 1px solid var(--w-border);
+      background: var(--w-card-alt);
+      color: var(--w-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .act-btn:hover { border-color: var(--indigo); transform: translateY(-1px); }
+    .act-btn.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+    /* Stage */
+    .stage {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 26px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .compact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .widget-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .widget-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-page);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* iOS Widget Shells */
+    .ios-widget {
+      background: linear-gradient(180deg, var(--w-bg-top), var(--w-bg-bottom));
+      border-radius: 26px;
+      padding: 13px;
+      border: 1px solid var(--w-border);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      color: var(--w-text);
+      overflow: hidden;
+      transition: background 0.25s ease, border-color 0.25s ease;
+      user-select: none;
+    }
+    .ios-widget.large { width: 356px; height: 372px; }
+    .ios-widget.medium { width: 356px; height: 168px; }
+    .ios-widget.small { width: 168px; height: 168px; padding: 12px; }
+
+    /* Lock Screen Widget */
+    .ios-widget.lockscreen {
+      width: 170px;
+      height: 76px;
+      border-radius: 18px;
+      padding: 10px 12px;
+      background: rgba(23, 31, 46, 0.85);
+      backdrop-filter: blur(12px);
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    body.light .ios-widget.lockscreen {
+      background: rgba(255, 255, 255, 0.86);
+    }
+    .ios-widget.lockscreen:hover { border-color: var(--indigo); }
+    .ls-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 0;
+    }
+    .ls-top .ls-daily { color: var(--emerald); white-space: nowrap; }
+    .ls-line2 {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--w-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Header */
+    .w-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+    .w-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      min-width: 0;
+    }
+    .w-brand strong { font-weight: 800; letter-spacing: 0.5px; }
+    .w-brand span { color: var(--w-sec); font-weight: 500; white-space: nowrap; }
+    .radar-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--indigo);
+      box-shadow: 0 0 0 3px var(--indigo-bg);
+      flex-shrink: 0;
+      animation: pulseRing 2.6s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 3px var(--indigo-bg); }
+      50% { box-shadow: 0 0 0 5px var(--indigo-bg); }
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2.5px 7px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+    .pill.emerald { color: var(--emerald); background: var(--emerald-bg); }
+    .pill.amber { color: var(--amber); background: var(--amber-bg); }
+    .pill.coral { color: var(--coral); background: var(--coral-bg); }
+    .pill.indigo { color: var(--indigo); background: var(--indigo-bg); }
+    .pill.neutral { color: var(--w-sec); background: var(--w-card-alt); }
+    .pill.clickable { cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease; }
+    .pill.clickable:hover { opacity: 0.88; transform: scale(1.03); }
+
+    /* Bento Cards */
+    .bento-card {
+      background: var(--w-card);
+      border: 1px solid var(--w-border);
+      border-radius: 16px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .bento-card.interactive { cursor: pointer; }
+    .bento-card.interactive:hover { border-color: rgba(99, 102, 241, 0.55); }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 9px;
+      margin-bottom: 9px;
+      flex-shrink: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .card-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--w-sec);
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-add-btn {
+      border: 1px solid var(--w-border);
+      background: var(--w-card-alt);
+      color: var(--w-sec);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .mini-add-btn:hover { color: var(--w-text); border-color: var(--indigo); }
+
+    /* Budget Card Interior */
+    .budget-mid {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      margin-bottom: 7px;
+    }
+    .budget-nums { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .budget-nums .spent {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .budget-nums .limit {
+      font-size: 10px;
+      color: var(--w-sec);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .budget-foot { margin-top: auto; display: flex; align-items: center; }
+    .budget-foot .pill { width: 100%; font-size: 9.5px; padding: 3.5px 6px; }
+
+    /* Subscriptions List */
+    .subs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+      justify-content: flex-start;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 4.5px;
+      font-size: 10.5px;
+      min-width: 0;
+      padding: 3px 4px;
+      margin: 0 -4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .sub-row:hover { background: var(--w-card-alt); }
+    .sub-ico {
+      width: 17px;
+      height: 17px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sub-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+    .sub-amt {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--w-sec);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Tasks Grid */
+    .tasks-card { flex: 1; min-height: 0; }
+    .tasks-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
+      align-content: stretch;
+    }
+    .task-tile {
+      background: var(--w-card-alt);
+      border: 1px solid var(--w-border);
+      border-radius: 12px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+      min-height: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .task-tile:hover { background: var(--w-card-hover); border-color: var(--indigo); transform: translateY(-1px); }
+    .task-tile:active { transform: scale(0.98); }
+    .task-tile.compact { padding: 6px 8px; gap: 4px; }
+
+    .ios-widget.medium .task-tile.compact,
+    .ios-widget.small .task-tile.compact {
+      padding: 6px 9px;
+      gap: 4px;
+      justify-content: center;
+    }
+    .task-compact-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .task-compact-row .task-name { flex: 1; font-size: 10.5px; }
+    .task-compact-sub { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .task-compact-sub .bar-track { flex: 1; min-width: 0; }
+    .task-compact-sub .task-status { font-size: 9px; flex-shrink: 0; }
+
+    .task-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+    .task-ico {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .task-right { display: flex; align-items: center; gap: 3px; min-width: 0; }
+    .task-status { font-size: 9.5px; font-weight: 700; white-space: nowrap; }
+    .task-edit-btn {
+      border: none;
+      background: transparent;
+      color: var(--w-muted);
+      font-size: 11px;
+      line-height: 1;
+      padding: 1px 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.15s, background 0.15s, color 0.15s;
+    }
+    .task-edit-btn:hover { opacity: 1; background: var(--w-card); color: var(--w-text); }
+    .task-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .bar-track {
+      width: 100%;
+      height: 4.5px;
+      border-radius: 99px;
+      background: var(--bar-track);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease, background-color 0.25s ease; }
+
+    /* Medium Layout */
+    .med-split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.90fr) minmax(0, 1.10fr);
+      gap: 9px;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+    .med-divider { height: 1px; background: var(--w-divider); margin: auto 0 5px; flex-shrink: 0; }
+    .med-tasks { display: flex; flex-direction: column; gap: 5px; flex: 1; justify-content: center; min-width: 0; }
+    .med-task-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 3px 5px;
+      margin: 0 -5px;
+      border-radius: 8px;
+      cursor: pointer;
+      min-width: 0;
+      transition: background 0.14s ease;
+    }
+    .med-task-row:hover { background: var(--w-card-alt); }
+    .med-task-line { display: flex; align-items: center; gap: 4px; font-size: 10px; min-width: 0; }
+    .med-task-line .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+    .med-task-line .lbl { font-size: 9px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+
+    /* Small Layout */
+    .small-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 2px;
+      border-radius: 10px;
+      transition: background 0.14s ease;
+    }
+    .small-top:hover { background: var(--w-card); }
+    .small-alert {
+      margin-top: auto;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: var(--w-card);
+      border: 1px solid var(--w-border);
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.15s ease;
+    }
+    .small-alert:hover { border-color: var(--indigo); }
+
+    /* Hint strip */
+    .hint-strip {
+      width: 100%;
+      max-width: 920px;
+      margin-top: 22px;
+      background: var(--surface-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: var(--muted-page);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hint-strip strong { color: var(--text-page); }
+
+    /* Modal Backdrop & Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface-ui);
+      border: 1px solid var(--border-ui);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+      color: var(--text-page);
+      animation: sheetIn 0.16s ease-out;
+    }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-head h2 { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      border: 1px solid var(--w-border);
+      background: var(--w-card-alt);
+      color: var(--w-sec);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal-close:hover { color: var(--w-text); }
+
+    .summary-boxes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .sum-box {
+      background: var(--w-card-alt);
+      border: 1px solid var(--w-border);
+      border-radius: 10px;
+      padding: 7px 8px;
+    }
+    .sum-box .k { font-size: 10px; color: var(--muted-page); }
+    .sum-box .v { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted-page); margin-bottom: 5px; }
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--w-bg-top);
+      border: 1px solid var(--w-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--w-text);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--indigo); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--w-card-alt);
+      border: 1px solid var(--w-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip-btn {
+      border: 1px solid var(--w-border);
+      background: var(--w-card-alt);
+      color: var(--w-text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--indigo); color: var(--indigo); }
+
+    .icon-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .icon-opt {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--w-border);
+      background: var(--w-card-alt);
+      color: var(--w-sec);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-opt.active { border-color: var(--indigo); background: var(--indigo-bg); color: var(--indigo); }
+
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      border: 1px solid var(--w-border);
+      background: var(--w-card-alt);
+      color: var(--w-text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+    .btn.emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn.danger { background: var(--coral-bg); border-color: var(--coral); color: var(--coral); }
+
+    .exp-list {
+      margin-top: 12px;
+      border-top: 1px solid var(--w-divider);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .exp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--w-card-alt);
+      border: 1px solid var(--w-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+    }
+    .exp-del { border: none; background: transparent; color: var(--coral); font-weight: 700; cursor: pointer; font-size: 11.5px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface-ui);
+      border: 1px solid var(--border-ui);
+      color: var(--text-page);
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .toast-undo {
+      border: none;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-title">
+      <h1>Yaşam Radarı — İnteraktif Widget Simülatörü (HUF)</h1>
+      <p>Macar Forinti (Ft) için akıllı kısaltma, Deneme Süresi Radarı, Gerçek Günlük Limit ve Görev Geçmişi ile güçlendirildi.</p>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="seg-group" role="group" aria-label="Tema">
+      <button id="btnDark" class="seg-btn active" onclick="setTheme('dark')">Obsidian Glass (Koyu)</button>
+      <button id="btnLight" class="seg-btn" onclick="setTheme('light')">Frosted Ceramic (Açık)</button>
+    </div>
+
+    <div class="seg-group" role="group" aria-label="Görünüm Modu">
+      <button id="modeCombined" class="seg-btn active" onclick="setMode('combined')">Birleşik</button>
+      <button id="modeTasks" class="seg-btn" onclick="setMode('tasks')">Sadece Görevler</button>
+      <button id="modeBudget" class="seg-btn" onclick="setMode('budget')">Sadece Bütçe</button>
+    </div>
+
+    <div class="action-bar">
+      <button class="act-btn primary" onclick="openBudgetModal()">+ Harcama</button>
+      <button class="act-btn" onclick="openTaskModal(null)">+ Görev</button>
+      <button class="act-btn" onclick="openSubModal(null)">+ Abonelik</button>
+      <button class="act-btn" onclick="resetDemoState()">↻ Örneğe Dön</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="widget-wrap">
+      <div class="widget-caption">Büyük Widget (4×4)</div>
+      <div id="widgetLarge" class="ios-widget large"></div>
+    </div>
+
+    <div class="side-col">
+      <div class="widget-wrap">
+        <div class="widget-caption">Orta Widget (4×2)</div>
+        <div id="widgetMedium" class="ios-widget medium"></div>
+      </div>
+
+      <div class="compact-row">
+        <div class="widget-wrap">
+          <div class="widget-caption">Küçük Widget (2×2)</div>
+          <div id="widgetSmall" class="ios-widget small"></div>
+        </div>
+
+        <div class="widget-wrap">
+          <div class="widget-caption">Kilit Ekranı</div>
+          <div id="widgetLock" class="ios-widget lockscreen" onclick="openBudgetModal()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint-strip">
+    <div><strong>Yenilikler:</strong> Büyük Forint rakamları dar alanlarda otomatik <code>78,5k Ft</code> / <code>2,2k</code> biçimine geçer; kalan faturalar günlük limitten düşülür ve deneme abonelikleri (<code>D·2g</code>) ayrıca vurgulanır.</div>
+    <div>Göreve tıkla sıfırla (<em>Geri Al</em> ile geri al) · <strong>⋯</strong> ile geçmiş/ortalama döngüye bak.</div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="handleBackdropClick(event)">
+    <div id="modalSheet" class="modal-sheet"></div>
+  </div>
+
+  <div id="toast" class="toast">
+    <span id="toastMsg"></span>
+    <button id="toastUndoBtn" class="toast-undo" style="display:none;" onclick="undoLastAction()">Geri Al</button>
+  </div>
+
+  <script>
+    const SVG_ICONS = {
+      "leaf.fill": '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+      "bed.double.fill": '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>',
+      "drop.fill": '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+      "car.fill": '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>',
+      "externaldrive.fill": '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>',
+      "sparkles": '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+      "play.rectangle.fill": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10 9 16 12 10 15 10 9"/></svg>',
+      "music.note": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+      "icloud.fill": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+      "tv.fill": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>',
+      "wifi": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+      "figure.run": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-6 3 2v4"/><path d="m10 15 2-5 4 2 3-2"/></svg>',
+      "creditcard.fill": '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    };
+    function getIconSvg(name) { return SVG_ICONS[name] || SVG_ICONS["sparkles"]; }
+
+    const STORAGE_KEY = "life_radar_preview_v2";
+    const NOW = new Date(2026, 11, 18);
+    let currentTheme = "dark";
+    let currentMode = "combined";
+    let undoSnapshot = null;
+    let toastTimer = null;
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function toISODate(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function addDaysISO(base, delta) { return toISODate(new Date(base.getFullYear(), base.getMonth(), base.getDate() + delta)); }
+    function parseISODate(str) {
+      if (!str) return null;
+      const [y, m, d] = String(str).split("-").map(Number);
+      return Number.isFinite(y) ? new Date(y, m - 1, d) : null;
+    }
+    function diffDays(a, b) {
+      const ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((ua - ub) / 86400000);
+    }
+    function getDaysInMonth(y, mIdx) { return new Date(y, mIdx + 1, 0).getDate(); }
+
+    function formatCompactNumber(absVal, maxDecimals = 1) {
+      const rounded = Number(absVal.toFixed(maxDecimals));
+      return String(rounded).replace(".", ",");
+    }
+
+    function formatCurrency(amount, currency = "Ft", opts = {}) {
+      const num = Number(amount) || 0;
+      const sign = num < 0 ? "-" : "";
+      const abs = Math.abs(num);
+      const compact = Boolean(opts.compact);
+      const short = Boolean(opts.short);
+      const omitUnit = Boolean(opts.omitUnit);
+
+      let numStr;
+      if ((compact || short) && abs >= 1000000) {
+        numStr = `${formatCompactNumber(abs / 1000000, abs >= 10000000 ? 1 : 2)}M`;
+      } else if (short && abs >= 1000) {
+        numStr = `${formatCompactNumber(abs / 1000, 1)}k`;
+      } else if (compact && abs >= 10000) {
+        numStr = `${formatCompactNumber(abs / 1000, 1)}k`;
+      } else {
+        numStr = String(Math.round(abs)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      }
+
+      if (omitUnit) return `${sign}${numStr}`;
+      if (currency === "Ft") return `${sign}${numStr} Ft`;
+      return `${sign}${currency}${numStr}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function createInitialState() {
+      return {
+        settings: { currency: "Ft", monthlyBudget: 250000, includeUpcomingBills: true },
+        expenses: [
+          { id: "exp-1", amount: 38500, note: "Market (Aldi/Lidl)", date: addDaysISO(NOW, -3) },
+          { id: "exp-2", amount: 16000, note: "Kahve & Yemek", date: addDaysISO(NOW, -1) },
+          { id: "exp-3", amount: 24000, note: "BKK & Ulaşım", date: addDaysISO(NOW, 0) },
+        ],
+        subscriptions: [
+          { id: "sub-0", name: "YouTube Pr.", amount: 2390, billingDay: 20, cycle: "monthly", isTrial: true, symbol: "play.rectangle.fill", color: "coral" },
+          { id: "sub-1", name: "Spotify", amount: 2190, billingDay: 22, cycle: "monthly", isTrial: false, symbol: "music.note", color: "emerald" },
+          { id: "sub-2", name: "iCloud+", amount: 1290, billingDay: 25, cycle: "monthly", isTrial: false, symbol: "icloud.fill", color: "indigo" },
+          { id: "sub-3", name: "Netflix", amount: 4490, billingDay: 28, cycle: "monthly", isTrial: false, symbol: "tv.fill", color: "coral" },
+          { id: "sub-4", name: "İnternet", amount: 7900, billingDay: 30, cycle: "monthly", isTrial: false, symbol: "wifi", color: "amber" },
+          { id: "sub-5", name: "Spor Salonu", amount: 19900, billingDay: 5, cycle: "monthly", isTrial: false, symbol: "figure.run", color: "emerald" },
+        ],
+        tasks: [
+          { id: "task-1", name: "Bitkileri Sula", intervalDays: 4, lastDone: addDaysISO(NOW, -5), symbol: "leaf.fill", history: [{ date: addDaysISO(NOW, -14), note: "" }, { date: addDaysISO(NOW, -9), note: "Sıvı gübre" }, { date: addDaysISO(NOW, -5), note: "" }] },
+          { id: "task-2", name: "Çarşaf Değişimi", intervalDays: 7, lastDone: addDaysISO(NOW, -6), symbol: "bed.double.fill", history: [{ date: addDaysISO(NOW, -20), note: "" }, { date: addDaysISO(NOW, -13), note: "" }, { date: addDaysISO(NOW, -6), note: "" }] },
+          { id: "task-3", name: "Su Filtresi", intervalDays: 30, lastDone: addDaysISO(NOW, -24), symbol: "drop.fill", history: [{ date: addDaysISO(NOW, -55), note: "Brita Maxtra+" }, { date: addDaysISO(NOW, -24), note: "Brita Maxtra+" }] },
+          { id: "task-4", name: "Araç Kontrol", intervalDays: 14, lastDone: addDaysISO(NOW, -4), symbol: "car.fill", history: [{ date: addDaysISO(NOW, -19), note: "Lastik basıncı" }, { date: addDaysISO(NOW, -4), note: "Cam suyu" }] },
+          { id: "task-5", name: "Yedekleme", intervalDays: 14, lastDone: addDaysISO(NOW, -1), symbol: "externaldrive.fill", history: [{ date: addDaysISO(NOW, -15), note: "Time Machine" }, { date: addDaysISO(NOW, -1), note: "SSD yedek" }] },
+          { id: "task-6", name: "Diş Fırçası", intervalDays: 90, lastDone: addDaysISO(NOW, -18), symbol: "sparkles", history: [{ date: addDaysISO(NOW, -18), note: "Yeni başlık" }] },
+        ],
+      };
+    }
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.settings && Array.isArray(parsed.tasks)) return parsed;
+        }
+      } catch (_) {}
+      return createInitialState();
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function getNextBillingInfo(sub) {
+      const y = NOW.getFullYear(), m = NOW.getMonth();
+      const bDay = Math.max(1, Math.min(31, Number(sub.billingDay) || 1));
+      let cand;
+      if (sub.cycle === "yearly") {
+        const tm = Math.max(0, Math.min(11, (Number(sub.billingMonth) || 1) - 1));
+        cand = new Date(y, tm, Math.min(bDay, getDaysInMonth(y, tm)));
+        if (diffDays(cand, NOW) < 0) cand = new Date(y + 1, tm, Math.min(bDay, getDaysInMonth(y + 1, tm)));
+      } else {
+        cand = new Date(y, m, Math.min(bDay, getDaysInMonth(y, m)));
+        if (diffDays(cand, NOW) < 0) {
+          const nm = new Date(y, m + 1, 1);
+          cand = new Date(nm.getFullYear(), nm.getMonth(), Math.min(bDay, getDaysInMonth(nm.getFullYear(), nm.getMonth())));
+        }
+      }
+      const daysLeft = diffDays(cand, NOW);
+      return { nextDate: cand, daysLeft, label: daysLeft === 0 ? "Bugün" : daysLeft === 1 ? "Yarın" : `${daysLeft}g` };
+    }
+
+    function getTaskStatus(task) {
+      const last = parseISODate(task.lastDone) || NOW;
+      const interval = Math.max(1, Number(task.intervalDays) || 1);
+      const daysSince = Math.max(0, diffDays(NOW, last));
+      const ratio = daysSince / interval;
+      const level = daysSince >= interval ? "overdue" : ratio >= 0.7 ? "soon" : "fresh";
+      let label;
+      if (daysSince === 0) label = "Bugün";
+      else if (daysSince === 1 && interval > 1) label = "Dün";
+      else if (daysSince > interval) label = `${daysSince - interval}g gecikti`;
+      else if (daysSince === interval) label = "Bugün vakti";
+      else label = `${daysSince}g önce`;
+      return { daysSince, ratio, clampedPct: Math.round(Math.max(0.06, Math.min(1, ratio)) * 100), level, label };
+    }
+
+    function getTaskStats(task) {
+      const history = Array.isArray(task.history) ? task.history : [];
+      const dates = history.map((h) => parseISODate(typeof h === "string" ? h : h.date)).filter(Boolean).sort((a, b) => a - b);
+      let avgIntervalDays = null;
+      if (dates.length >= 2) {
+        let gap = 0;
+        for (let i = 1; i < dates.length; i++) gap += Math.max(0, diffDays(dates[i], dates[i - 1]));
+        avgIntervalDays = Math.round(gap / (dates.length - 1));
+      }
+      return { count: history.length, avgIntervalDays, recent: [...history].slice(-4).reverse() };
+    }
+
+    function recordTaskCompletion(task, note = "") {
+      const iso = toISODate(NOW);
+      task.lastDone = iso;
+      if (!Array.isArray(task.history)) task.history = [];
+      task.history.push({ date: iso, note: String(note || "").trim() });
+      if (task.history.length > 20) task.history = task.history.slice(-20);
+    }
+
+    function getBudgetSummary() {
+      const budget = Math.max(1, Number(state.settings.monthlyBudget) || 250000);
+      const includeUpcomingBills = state.settings.includeUpcomingBills !== false;
+      const spent = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const subsTotal = Math.round(state.subscriptions.reduce((s, sub) => {
+        if (sub.isTrial) return s;
+        return s + (sub.cycle === "yearly" ? sub.amount / 12 : sub.amount);
+      }, 0));
+      const upcomingBillsThisMonth = Math.round(state.subscriptions.reduce((s, sub) => {
+        if (sub.isTrial) return s;
+        const b = getNextBillingInfo(sub);
+        const sameMonth = b.nextDate.getFullYear() === NOW.getFullYear() && b.nextDate.getMonth() === NOW.getMonth();
+        return s + (sameMonth && b.daysLeft >= 0 ? (Number(sub.amount) || 0) : 0);
+      }, 0));
+
+      const dim = getDaysInMonth(NOW.getFullYear(), NOW.getMonth());
+      const remainingDays = Math.max(1, dim - NOW.getDate() + 1);
+      const monthRatio = NOW.getDate() / dim;
+      const spendRatio = spent / budget;
+      const remaining = budget - spent;
+      const effectiveRemaining = includeUpcomingBills ? remaining - upcomingBillsThisMonth : remaining;
+      const dailyAllowance = effectiveRemaining > 0 ? Math.floor(effectiveRemaining / remainingDays) : 0;
+
+      let paceStatus = "good", paceLabel = "Tempon İyi";
+      if (effectiveRemaining <= 0 || spendRatio >= 1) { paceStatus = "over"; paceLabel = "Limit Aşıldı"; }
+      else if (spendRatio > 0.92 || spendRatio - monthRatio > 0.18) { paceStatus = "over"; paceLabel = "Hızlı"; }
+      else if (spendRatio - monthRatio > 0.05) { paceStatus = "warn"; paceLabel = "Dikkat"; }
+
+      return {
+        spent, budget, remaining, effectiveRemaining, upcomingBillsThisMonth, includeUpcomingBills,
+        spendRatio, percentUsed: Math.round(spendRatio * 100), monthRatio, remainingDays, dailyAllowance, subsTotal, paceStatus, paceLabel
+      };
+    }
+
+    function colorTokenForLevel(level) {
+      if (level === "overdue" || level === "over") return "coral";
+      if (level === "soon" || level === "warn") return "amber";
+      return "emerald";
+    }
+
+    function sortedTasks() {
+      const rank = { overdue: 0, soon: 1, fresh: 2 };
+      return state.tasks
+        .map((task) => ({ task, status: getTaskStatus(task) }))
+        .sort((a, b) => rank[a.status.level] !== rank[b.status.level]
+          ? rank[a.status.level] - rank[b.status.level]
+          : b.status.ratio - a.status.ratio);
+    }
+
+    function sortedSubs() {
+      return state.subscriptions
+        .map((sub) => ({ sub, billing: getNextBillingInfo(sub) }))
+        .sort((a, b) => a.billing.daysLeft - b.billing.daysLeft);
+    }
+
+    function drawRingCanvas(canvasId, size, strokeWidth, budget) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      canvas.style.width = size + "px";
+      canvas.style.height = size + "px";
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, size, size);
+
+      const isLight = currentTheme === "light";
+      const cx = size / 2, cy = size / 2, r = (size - strokeWidth - 4) / 2;
+      const start = -Math.PI / 2;
+      const trackColor = isLight ? "#E2E8F0" : "#232E45";
+      const arcPalette = {
+        good: isLight ? "#16A34A" : "#22C55E",
+        warn: isLight ? "#D97706" : "#F59E0B",
+        over: isLight ? "#E11D48" : "#F43F5E",
+      };
+      const arcColor = arcPalette[budget.paceStatus];
+      const cardColor = isLight ? "#FFFFFF" : "#171F2E";
+      const dotColor = isLight ? "#111827" : "#F4F7FB";
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = trackColor;
+      ctx.lineWidth = strokeWidth;
+      ctx.stroke();
+
+      const clampedSpend = Math.max(0.02, Math.min(1, budget.spendRatio));
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, start + clampedSpend * Math.PI * 2);
+      ctx.strokeStyle = arcColor;
+      ctx.lineWidth = strokeWidth;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      const paceAngle = start + budget.monthRatio * Math.PI * 2;
+      const px = cx + r * Math.cos(paceAngle);
+      const py = cy + r * Math.sin(paceAngle);
+      ctx.beginPath();
+      ctx.arc(px, py, strokeWidth * 0.48, 0, Math.PI * 2);
+      ctx.fillStyle = cardColor;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px, py, strokeWidth * 0.27, 0, Math.PI * 2);
+      ctx.fillStyle = dotColor;
+      ctx.fill();
+
+      ctx.fillStyle = dotColor;
+      ctx.font = `800 ${size >= 52 ? 12.5 : 11}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`%${Math.min(999, budget.percentUsed)}`, cx, cy + 1);
+    }
+
+    function renderSubRowHtml(entry, compact = false) {
+      const { sub, billing } = entry;
+      const cur = state.settings.currency;
+      const cTok = ["emerald", "amber", "coral", "indigo"].includes(sub.color) ? sub.color : "indigo";
+      const dayPillClass = sub.isTrial || billing.daysLeft <= 2 ? "coral" : billing.daysLeft <= 5 ? "amber" : "neutral";
+      const dayText = sub.isTrial ? `D·${billing.label}` : billing.label;
+      const amtStr = formatCurrency(sub.amount, cur, {
+        short: true,
+        omitUnit: compact && cur === "Ft",
+      });
+      return `
+        <div class="sub-row" onclick="event.stopPropagation(); openSubModal('${sub.id}')" title="${escapeHtml(sub.name)}${sub.isTrial ? " (Deneme)" : ""} düzenle">
+          <div class="sub-ico" style="background:var(--${cTok}-bg);color:var(--${cTok})">${getIconSvg(sub.symbol)}</div>
+          <span class="sub-name">${escapeHtml(sub.name)}</span>
+          ${compact ? "" : `<span class="sub-amt">${amtStr}</span>`}
+          <span class="pill ${dayPillClass}">${dayText}</span>
+        </div>
+      `;
+    }
+
+    function renderTaskTileHtml(item, layoutMode = "normal") {
+      const { task, status } = item;
+      const tok = colorTokenForLevel(status.level);
+      if (layoutMode === "mediumCompact") {
+        return `
+          <div class="task-tile compact" onclick="markTaskDone('${task.id}')" title="Bugün yapıldı olarak işaretle">
+            <div class="task-compact-row">
+              <div class="task-ico" style="width:16px;height:16px;background:var(--${tok}-bg);color:var(--${tok})">${getIconSvg(task.symbol)}</div>
+              <div class="task-name">${escapeHtml(task.name)}</div>
+              <button class="task-edit-btn" onclick="event.stopPropagation(); openTaskModal('${task.id}')" title="Görevi düzenle / geçmiş">⋯</button>
+            </div>
+            <div class="task-compact-sub">
+              <div class="bar-track" style="height:4px;"><div class="bar-fill" style="width:${status.clampedPct}%;background:var(--${tok})"></div></div>
+              <span class="task-status" style="color:var(--${tok})">${status.label}</span>
+            </div>
+          </div>
+        `;
+      }
+      const isCompact = layoutMode === "compact";
+      return `
+        <div class="task-tile ${isCompact ? "compact" : ""}" onclick="markTaskDone('${task.id}')" title="Bugün yapıldı olarak işaretle">
+          <div class="task-top">
+            <div class="task-ico" style="background:var(--${tok}-bg);color:var(--${tok})">${getIconSvg(task.symbol)}</div>
+            <div class="task-right">
+              <span class="task-status" style="color:var(--${tok})">${status.label}</span>
+              <button class="task-edit-btn" onclick="event.stopPropagation(); openTaskModal('${task.id}')" title="Görevi düzenle / geçmiş">⋯</button>
+            </div>
+          </div>
+          <div class="task-name">${escapeHtml(task.name)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${status.clampedPct}%;background:var(--${tok})"></div></div>
+        </div>
+      `;
+    }
+
+    function renderHeaderHtml(tasks, subs) {
+      const overdueCount = tasks.filter((t) => t.status.level === "overdue").length;
+      const soonTrial = subs.find((s) => s.sub.isTrial && s.billing.daysLeft <= 5);
+      const soonSub = subs.find((s) => s.billing.daysLeft <= 3);
+      let badgeText = "Her Şey Yolunda", badgeCls = "emerald", badgeClick = "openTaskModal(null)";
+      if (soonTrial) {
+        badgeText = `Deneme · ${soonTrial.billing.label}`;
+        badgeCls = "coral";
+        badgeClick = `openSubModal('${soonTrial.sub.id}')`;
+      } else if (overdueCount > 0) {
+        badgeText = `${overdueCount} Geciken`;
+        badgeCls = "coral";
+        badgeClick = `markTaskDone('${tasks[0].task.id}')`;
+      } else if (soonSub) {
+        badgeText = `${soonSub.sub.name} · ${soonSub.billing.label}`;
+        badgeCls = "amber";
+        badgeClick = `openSubModal('${soonSub.sub.id}')`;
+      }
+      return `
+        <div class="w-header">
+          <div class="w-brand">
+            <span class="radar-dot"></span>
+            <strong>RADAR</strong>
+            <span>18 Ara · Cum</span>
+          </div>
+          <span class="pill ${badgeCls} clickable" onclick="${badgeClick}">${escapeHtml(badgeText)}</span>
+        </div>
+      `;
+    }
+
+    function renderWidgets() {
+      const cur = state.settings.currency;
+      const budget = getBudgetSummary();
+      const tasks = sortedTasks();
+      const subs = sortedSubs();
+      const paceTok = colorTokenForLevel(budget.paceStatus);
+      const dailyTok = budget.effectiveRemaining > 0 ? "emerald" : "coral";
+      const dailyText = budget.effectiveRemaining > 0
+        ? `Günlük ${formatCurrency(budget.dailyAllowance, cur, { short: true })} · ${budget.remainingDays}g`
+        : `Aşım ${formatCurrency(Math.abs(budget.effectiveRemaining), cur, { short: true })}`;
+
+      // --- LARGE ---
+      const largeEl = document.getElementById("widgetLarge");
+      if (currentMode === "tasks") {
+        largeEl.innerHTML = `
+          ${renderHeaderHtml(tasks, subs)}
+          <div class="bento-card tasks-card">
+            <div class="card-head">
+              <span class="card-title">EN SON NE ZAMAN YAPTIM?</span>
+              <button class="mini-add-btn" onclick="openTaskModal(null)">+ Ekle</button>
+            </div>
+            <div class="tasks-grid">
+              ${tasks.slice(0, 8).map((t) => renderTaskTileHtml(t, "compact")).join("")}
+            </div>
+          </div>
+        `;
+      } else if (currentMode === "budget") {
+        largeEl.innerHTML = `
+          ${renderHeaderHtml(tasks, subs)}
+          <div class="bento-card interactive" style="margin-bottom:9px;flex-shrink:0;" onclick="openBudgetModal()">
+            <div class="card-head">
+              <span class="card-title">AYLIK BÜTÇE DURUMU</span>
+              <span class="pill ${paceTok}">${budget.paceLabel}</span>
+            </div>
+            <div class="budget-mid" style="margin-bottom:0;">
+              <canvas id="ringLarge" width="54" height="54"></canvas>
+              <div class="budget-nums" style="flex:1;">
+                <div class="spent">${formatCurrency(budget.spent, cur)} <span style="font-size:10.5px;font-weight:500;color:var(--w-sec)">/ ${formatCurrency(budget.budget, cur, { compact: true })}</span></div>
+                <div style="font-size:10px;color:var(--w-sec);margin-top:2px;">Kalan faturalar: ${formatCurrency(budget.upcomingBillsThisMonth, cur)}</div>
+                <div style="margin-top:5px;"><span class="pill ${dailyTok}">${dailyText}</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="bento-card" style="flex:1;">
+            <div class="card-head">
+              <span class="card-title">YAKLAŞAN ABONELİKLER</span>
+              <button class="mini-add-btn" onclick="openSubModal(null)">+ ${formatCurrency(budget.subsTotal, cur, { short: true })}/ay</button>
+            </div>
+            <div class="subs-list" style="gap:5px;">
+              ${subs.slice(0, 5).map((s) => renderSubRowHtml(s, false)).join("")}
+            </div>
+          </div>
+        `;
+      } else {
+        largeEl.innerHTML = `
+          ${renderHeaderHtml(tasks, subs)}
+          <div class="top-grid">
+            <div class="bento-card interactive" onclick="openBudgetModal()" title="Harcama ekle veya bütçeyi düzenle">
+              <div class="card-head">
+                <span class="card-title">BÜTÇE</span>
+                <span class="pill ${paceTok}">${budget.paceLabel}</span>
+              </div>
+              <div class="budget-mid">
+                <canvas id="ringLarge" width="54" height="54"></canvas>
+                <div class="budget-nums">
+                  <div class="spent">${formatCurrency(budget.spent, cur, { compact: true })}</div>
+                  <div class="limit">/ ${formatCurrency(budget.budget, cur, { compact: true })}</div>
+                </div>
+              </div>
+              <div class="budget-foot">
+                <span class="pill ${dailyTok}">${dailyText}</span>
+              </div>
+            </div>
+
+            <div class="bento-card">
+              <div class="card-head">
+                <span class="card-title">ABONELİKLER</span>
+                <button class="mini-add-btn" onclick="openSubModal(null)" title="Yeni abonelik ekle">+ Ekle</button>
+              </div>
+              <div class="subs-list">
+                ${subs.slice(0, 3).map((s) => renderSubRowHtml(s, true)).join("")}
+              </div>
+              <div style="margin-top:auto;padding-top:4px;font-size:9.5px;font-weight:700;color:var(--indigo);display:flex;justify-content:space-between;">
+                <span style="color:var(--w-muted);font-weight:500;">Aylık Sabit</span>
+                <span>${formatCurrency(budget.subsTotal, cur, { compact: true })}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-card tasks-card">
+            <div class="card-head">
+              <span class="card-title">EN SON NE ZAMAN?</span>
+              <button class="mini-add-btn" onclick="openTaskModal(null)">+ Görev (${tasks.length})</button>
+            </div>
+            <div class="tasks-grid">
+              ${tasks.slice(0, 4).map((t) => renderTaskTileHtml(t, "normal")).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- MEDIUM ---
+      const medEl = document.getElementById("widgetMedium");
+      if (currentMode === "tasks") {
+        medEl.innerHTML = `
+          <div class="bento-card tasks-card" style="padding:8px 10px;">
+            <div class="card-head" style="margin-bottom:6px;">
+              <span class="card-title">EN SON NE ZAMAN?</span>
+              <button class="mini-add-btn" onclick="openTaskModal(null)">+ Ekle</button>
+            </div>
+            <div class="tasks-grid" style="gap:6px;">
+              ${tasks.slice(0, 4).map((t) => renderTaskTileHtml(t, "mediumCompact")).join("")}
+            </div>
+          </div>
+        `;
+      } else if (currentMode === "budget") {
+        medEl.innerHTML = `
+          <div class="med-split">
+            <div class="bento-card interactive" onclick="openBudgetModal()">
+              <div class="card-head" style="margin-bottom:6px;">
+                <span class="card-title">BÜTÇE</span>
+                <span class="pill ${paceTok}" style="font-size:8.5px;">${budget.paceLabel}</span>
+              </div>
+              <div class="budget-mid" style="margin-bottom:auto;">
+                <canvas id="ringMedium" width="46" height="46"></canvas>
+                <div class="budget-nums">
+                  <div class="spent" style="font-size:13.5px;">${formatCurrency(budget.spent, cur, { compact: true })}</div>
+                  <div class="limit">/ ${formatCurrency(budget.budget, cur, { compact: true })}</div>
+                </div>
+              </div>
+              <div class="budget-foot"><span class="pill ${dailyTok}">${dailyText}</span></div>
+            </div>
+            <div class="bento-card">
+              <div class="card-head" style="margin-bottom:6px;">
+                <span class="card-title">YAKLAŞANLAR</span>
+                <button class="mini-add-btn" onclick="openSubModal(null)">+</button>
+              </div>
+              <div class="subs-list">
+                ${subs.slice(0, 3).map((s) => renderSubRowHtml(s, true)).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        medEl.innerHTML = `
+          <div class="med-split">
+            <div class="bento-card interactive" onclick="openBudgetModal()">
+              <div class="card-head" style="margin-bottom:5px;">
+                <span class="card-title" style="display:flex;align-items:center;gap:5px;">
+                  <span class="radar-dot" style="width:7px;height:7px;"></span> BÜTÇE
+                </span>
+                <span class="pill ${paceTok}" style="font-size:8.5px;">${budget.paceLabel}</span>
+              </div>
+              <div class="budget-mid" style="margin-bottom:4px;">
+                <canvas id="ringMedium" width="46" height="46"></canvas>
+                <div class="budget-nums">
+                  <div class="spent" style="font-size:13px;">${formatCurrency(budget.spent, cur, { compact: true })}</div>
+                  <div style="font-size:9.5px;font-weight:700;color:var(--${dailyTok});white-space:nowrap;">${budget.effectiveRemaining > 0 ? `${formatCurrency(budget.dailyAllowance, cur, { short: true })}/g` : "Aşıldı"}</div>
+                </div>
+              </div>
+              <div class="med-divider"></div>
+              ${subs[0] ? renderSubRowHtml(subs[0], true) : '<span style="font-size:10px;color:var(--w-muted)">Fatura yok</span>'}
+            </div>
+
+            <div class="bento-card">
+              <div class="card-head" style="margin-bottom:5px;">
+                <span class="card-title">EN SON NE ZAMAN?</span>
+                <span style="font-size:9.5px;color:var(--w-muted);white-space:nowrap;">18 Ara</span>
+              </div>
+              <div class="med-tasks">
+                ${tasks.slice(0, 3).map((item) => {
+                  const tok = colorTokenForLevel(item.status.level);
+                  return `
+                    <div class="med-task-row" onclick="markTaskDone('${item.task.id}')" title="Bugün yapıldı işaretle">
+                      <div class="med-task-line">
+                        <span style="color:var(--${tok});display:flex;">${getIconSvg(item.task.symbol)}</span>
+                        <span class="name">${escapeHtml(item.task.name)}</span>
+                        <span class="lbl" style="color:var(--${tok})">${item.status.label}</span>
+                      </div>
+                      <div class="bar-track" style="height:4px;"><div class="bar-fill" style="width:${item.status.clampedPct}%;background:var(--${tok})"></div></div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- SMALL ---
+      const smallEl = document.getElementById("widgetSmall");
+      const soonTrial = subs.find((s) => s.sub.isTrial && s.billing.daysLeft <= 5);
+      const topTask = tasks[0];
+      const topSub = subs[0];
+      if (currentMode === "tasks") {
+        smallEl.innerHTML = `
+          <div class="card-head" style="margin-bottom:6px;">
+            <span class="card-title">GÖREVLER</span>
+            <button class="mini-add-btn" onclick="openTaskModal(null)">+</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;">
+            ${tasks.slice(0, 2).map((t) => renderTaskTileHtml(t, "mediumCompact")).join("")}
+          </div>
+        `;
+      } else {
+        let alertHtml = "";
+        if (currentMode === "combined" && soonTrial) {
+          alertHtml = `<div class="small-alert" onclick="openSubModal('${soonTrial.sub.id}')">${renderSubRowHtml(soonTrial, true)}</div>`;
+        } else if (currentMode === "combined" && topTask && topTask.status.level === "overdue") {
+          alertHtml = `<div class="small-alert" onclick="markTaskDone('${topTask.task.id}')" title="Bugün yapıldı işaretle">
+             <div style="font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(topTask.task.name)}</div>
+             <div style="font-size:9.5px;font-weight:700;color:var(--${colorTokenForLevel(topTask.status.level)});margin-top:2px;">${topTask.status.label}</div>
+           </div>`;
+        } else if (topSub) {
+          alertHtml = `<div class="small-alert" onclick="openSubModal('${topSub.sub.id}')">${renderSubRowHtml(topSub, true)}</div>`;
+        }
+
+        smallEl.innerHTML = `
+          <div class="small-top" onclick="openBudgetModal()" title="Harcama ekle">
+            <canvas id="ringSmall" width="46" height="46"></canvas>
+            <div class="budget-nums">
+              <div class="spent" style="font-size:12.5px;">${formatCurrency(budget.spent, cur, { compact: true })}</div>
+              <div style="font-size:9.5px;font-weight:700;color:var(--${dailyTok});white-space:nowrap;">${budget.effectiveRemaining > 0 ? `${formatCurrency(budget.dailyAllowance, cur, { short: true })}/g` : "Aşıldı"}</div>
+            </div>
+          </div>
+          ${alertHtml}
+        `;
+      }
+
+      // --- LOCK SCREEN ---
+      const lockEl = document.getElementById("widgetLock");
+      const lockDaily = budget.effectiveRemaining > 0
+        ? `${formatCurrency(budget.dailyAllowance, cur, { short: true })}/gün`
+        : "Limit Aşıldı";
+      const lockLine2 = soonTrial
+        ? `Deneme: ${soonTrial.sub.name} (${soonTrial.billing.label})`
+        : topTask
+          ? `${topTask.task.name} · ${topTask.status.label}`
+          : `Harcanan: ${formatCurrency(budget.spent, cur, { compact: true })}`;
+      lockEl.innerHTML = `
+        <div class="ls-top">
+          <span style="display:inline-flex;align-items:center;gap:5px;"><span class="radar-dot" style="width:7px;height:7px;"></span> RADAR</span>
+          <span class="ls-daily" style="color:var(--${dailyTok})">${lockDaily}</span>
+        </div>
+        <div class="ls-line2">${escapeHtml(lockLine2)}</div>
+      `;
+
+      drawRingCanvas("ringLarge", 54, 6, budget);
+      drawRingCanvas("ringMedium", 46, 5.5, budget);
+      drawRingCanvas("ringSmall", 46, 5.5, budget);
+    }
+
+    function showToast(msg, withUndo = false) {
+      document.getElementById("toastMsg").textContent = msg;
+      document.getElementById("toastUndoBtn").style.display = withUndo ? "inline-block" : "none";
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+    }
+
+    function undoLastAction() {
+      if (!undoSnapshot) return;
+      state = JSON.parse(undoSnapshot);
+      undoSnapshot = null;
+      saveState();
+      renderWidgets();
+      document.getElementById("toast").classList.remove("show");
+    }
+
+    function markTaskDone(taskId, note = "") {
+      const task = state.tasks.find((t) => t.id === taskId);
+      if (!task) return;
+      undoSnapshot = JSON.stringify(state);
+      recordTaskCompletion(task, note);
+      saveState();
+      renderWidgets();
+      showToast(`"${task.name}" bugün yapıldı olarak işaretlendi.`, true);
+    }
+
+    function openModal(html) {
+      document.getElementById("modalSheet").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+    function handleBackdropClick(e) { if (e.target.id === "modalBackdrop") closeModal(); }
+
+    function openBudgetModal() {
+      const cur = state.settings.currency;
+      const budget = getBudgetSummary();
+      const chips = cur === "Ft"
+        ? [[1500, "Kahve"], [3500, "Öğle Yemeği"], [10000, "Market"], [25000, "Alışveriş"]]
+        : [[100, "Kahve"], [250, "Yemek"], [500, "Market"], [1000, "Alışveriş"]];
+
+      openModal(`
+        <div class="modal-head">
+          <h2>Bütçe &amp; Hızlı Harcama</h2>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="summary-boxes">
+          <div class="sum-box"><div class="k">Harcanan</div><div class="v">${formatCurrency(budget.spent, cur)}</div></div>
+          <div class="sum-box"><div class="k">Kalan Faturalar</div><div class="v">${formatCurrency(budget.upcomingBillsThisMonth, cur)}</div></div>
+          <div class="sum-box"><div class="k">Günlük Güvenli</div><div class="v" style="color:var(--emerald)">${formatCurrency(budget.dailyAllowance, cur)}</div></div>
+        </div>
+        <div class="quick-chips">
+          ${chips.map(([v, n]) => `<button class="chip-btn" onclick="quickAddExpense(${v}, '${n}')">+${formatCurrency(v, cur)}</button>`).join("")}
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Tutar (${cur})</label>
+            <input id="expAmt" class="form-input" type="number" placeholder="${cur === "Ft" ? "3500" : "350"}" />
+          </div>
+          <div class="form-group">
+            <label>Açıklama</label>
+            <input id="expNote" class="form-input" type="text" placeholder="Akşam yemeği" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Aylık Bütçe Limiti (${cur})</label>
+            <input id="budgetLimitInput" class="form-input" type="number" value="${state.settings.monthlyBudget}" />
+          </div>
+          <div class="form-group">
+            <label>Para Birimi</label>
+            <select id="currencySelect" class="form-select">
+              ${["Ft", "₺", "€", "$"].map((c) => `<option value="${c}" ${cur === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <label class="check-row">
+          <input id="includeBillsChk" type="checkbox" ${budget.includeUpcomingBills ? "checked" : ""} />
+          <span>Bu ay kalan sabit faturaları günlük limitten düş</span>
+        </label>
+        <div class="modal-actions">
+          <button class="btn primary" onclick="submitExpenseAndBudget()">Kaydet</button>
+          <button class="btn" onclick="closeModal()">Kapat</button>
+        </div>
+        <div class="exp-list">
+          <div style="font-size:11px;font-weight:700;color:var(--muted-page);">Bu Ayki Harcamalar (${state.expenses.length} kayıt)</div>
+          ${[...state.expenses].reverse().map((e) => `
+            <div class="exp-item">
+              <span><strong>${escapeHtml(e.note)}</strong> · ${formatCurrency(e.amount, cur)}</span>
+              <button class="exp-del" onclick="deleteExpense('${e.id}')">Sil</button>
+            </div>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    function quickAddExpense(amt, note) {
+      undoSnapshot = JSON.stringify(state);
+      state.expenses.push({ id: `exp-${Date.now()}`, amount: amt, note, date: toISODate(NOW) });
+      saveState();
+      renderWidgets();
+      openBudgetModal();
+      showToast(`${formatCurrency(amt, state.settings.currency)} (${note}) eklendi.`, true);
+    }
+
+    function submitExpenseAndBudget() {
+      const amt = Math.round(Number(document.getElementById("expAmt").value) || 0);
+      const note = document.getElementById("expNote").value.trim() || "Harcama";
+      const newLimit = Math.round(Number(document.getElementById("budgetLimitInput").value) || 0);
+      const newCurrency = document.getElementById("currencySelect").value;
+      const includeBills = document.getElementById("includeBillsChk").checked;
+
+      undoSnapshot = JSON.stringify(state);
+      state.settings.currency = newCurrency;
+      state.settings.includeUpcomingBills = includeBills;
+      if (newLimit > 0) state.settings.monthlyBudget = newLimit;
+      if (amt > 0) state.expenses.push({ id: `exp-${Date.now()}`, amount: amt, note, date: toISODate(NOW) });
+      saveState();
+      renderWidgets();
+      closeModal();
+      showToast(amt > 0 ? `${formatCurrency(amt, newCurrency)} eklendi.` : "Bütçe ayarları güncellendi.", true);
+    }
+
+    function deleteExpense(id) {
+      undoSnapshot = JSON.stringify(state);
+      state.expenses = state.expenses.filter((e) => e.id !== id);
+      saveState();
+      renderWidgets();
+      openBudgetModal();
+    }
+
+    let selectedTaskIcon = "leaf.fill";
+    function openTaskModal(taskId) {
+      const existing = taskId ? state.tasks.find((t) => t.id === taskId) : null;
+      selectedTaskIcon = existing ? existing.symbol : "leaf.fill";
+      const taskIcons = ["leaf.fill", "bed.double.fill", "drop.fill", "car.fill", "externaldrive.fill", "sparkles"];
+      const stats = existing ? getTaskStats(existing) : null;
+      const statsText = stats
+        ? `Toplam ${stats.count} kez${stats.avgIntervalDays !== null ? ` · Gerçek Ort. ${stats.avgIntervalDays} gün` : ""}`
+        : "";
+
+      openModal(`
+        <div class="modal-head">
+          <h2>${existing ? "Görevi Düzenle" : "Yeni Periyodik Görev"}</h2>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        ${stats ? `<div style="font-size:11.5px;color:var(--indigo);font-weight:700;margin-bottom:10px;">${statsText}</div>` : ""}
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Görev Adı</label>
+            <input id="taskName" class="form-input" type="text" value="${existing ? escapeHtml(existing.name) : ""}" placeholder="Ör. Bitkileri Sula" />
+          </div>
+          <div class="form-group">
+            <label>Tekrar (Gün)</label>
+            <input id="taskDays" class="form-input" type="number" min="1" value="${existing ? existing.intervalDays : 7}" />
+          </div>
+        </div>
+        ${existing ? `
+          <div class="form-group">
+            <label>Tamamlama Notu (İsteğe bağlı)</label>
+            <input id="taskDoneNote" class="form-input" type="text" placeholder="Ör. Yeni filtre takıldı" />
+          </div>
+        ` : ""}
+        <div class="form-group">
+          <label>İkon</label>
+          <div class="icon-picker">
+            ${taskIcons.map((ico) => `
+              <button type="button" class="icon-opt ${ico === selectedTaskIcon ? "active" : ""}" onclick="pickTaskIcon('${ico}', this)">
+                ${getIconSvg(ico)}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn primary" onclick="saveTask('${taskId || ""}')">Kaydet</button>
+          ${existing ? `<button class="btn emerald" onclick="completeTaskWithNote('${existing.id}')">✓ Bugün Yaptım</button>` : ""}
+          ${existing ? `<button class="btn" onclick="ageTask('${existing.id}', 3)">+3g Eskit</button>` : ""}
+          ${existing ? `<button class="btn danger" onclick="deleteTask('${existing.id}')">Sil</button>` : ""}
+        </div>
+        ${stats && stats.recent.length > 0 ? `
+          <div class="exp-list">
+            <div style="font-size:11px;font-weight:700;color:var(--muted-page);">Son Tamamlama Geçmişi</div>
+            ${stats.recent.map((h) => `
+              <div class="exp-item">
+                <span><strong>${escapeHtml(h.date)}</strong>${h.note ? ` · ${escapeHtml(h.note)}` : ""}</span>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+      `);
+    }
+
+    function completeTaskWithNote(taskId) {
+      const noteEl = document.getElementById("taskDoneNote");
+      markTaskDone(taskId, noteEl ? noteEl.value : "");
+      closeModal();
+    }
+
+    function pickTaskIcon(ico, btn) {
+      selectedTaskIcon = ico;
+      document.querySelectorAll(".icon-opt").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function saveTask(taskId) {
+      const name = document.getElementById("taskName").value.trim();
+      const intervalDays = Math.max(1, Math.round(Number(document.getElementById("taskDays").value) || 7));
+      if (!name) return;
+      undoSnapshot = JSON.stringify(state);
+      if (taskId) {
+        const t = state.tasks.find((x) => x.id === taskId);
+        if (t) { t.name = name; t.intervalDays = intervalDays; t.symbol = selectedTaskIcon; }
+      } else {
+        state.tasks.push({ id: `task-${Date.now()}`, name, intervalDays, lastDone: toISODate(NOW), symbol: selectedTaskIcon, history: [{ date: toISODate(NOW), note: "" }] });
+      }
+      saveState();
+      renderWidgets();
+      closeModal();
+      showToast(`"${name}" kaydedildi.`, true);
+    }
+
+    function ageTask(taskId, days) {
+      const t = state.tasks.find((x) => x.id === taskId);
+      if (!t) return;
+      t.lastDone = addDaysISO(parseISODate(t.lastDone), -days);
+      saveState();
+      renderWidgets();
+      closeModal();
+      showToast(`"${t.name}" ${days} gün geriye alındı.`);
+    }
+
+    function deleteTask(taskId) {
+      undoSnapshot = JSON.stringify(state);
+      state.tasks = state.tasks.filter((t) => t.id !== taskId);
+      saveState();
+      renderWidgets();
+      closeModal();
+      showToast("Görev silindi.", true);
+    }
+
+    function openSubModal(subId) {
+      const existing = subId ? state.subscriptions.find((s) => s.id === subId) : null;
+      openModal(`
+        <div class="modal-head">
+          <h2>${existing ? "Aboneliği Düzenle" : "Yeni Abonelik / Deneme"}</h2>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="form-group">
+          <label>Hizmet Adı</label>
+          <input id="subName" class="form-input" type="text" value="${existing ? escapeHtml(existing.name) : ""}" placeholder="Ör. Spotify" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Tutar (${state.settings.currency})</label>
+            <input id="subAmt" class="form-input" type="number" value="${existing ? existing.amount : ""}" placeholder="2190" />
+          </div>
+          <div class="form-group">
+            <label>Fatura Günü (1-31)</label>
+            <input id="subDay" class="form-input" type="number" min="1" max="31" value="${existing ? existing.billingDay : 20}" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Döngü</label>
+            <select id="subCycle" class="form-select">
+              <option value="monthly" ${!existing || existing.cycle === "monthly" ? "selected" : ""}>Aylık</option>
+              <option value="yearly" ${existing && existing.cycle === "yearly" ? "selected" : ""}>Yıllık</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Renk</label>
+            <select id="subColor" class="form-select">
+              <option value="indigo" ${!existing || existing.color === "indigo" ? "selected" : ""}>İndigo</option>
+              <option value="emerald" ${existing && existing.color === "emerald" ? "selected" : ""}>Zümrüt</option>
+              <option value="amber" ${existing && existing.color === "amber" ? "selected" : ""}>Kehribar</option>
+              <option value="coral" ${existing && existing.color === "coral" ? "selected" : ""}>Mercan</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-row">
+          <input id="subTrialChk" type="checkbox" ${existing && existing.isTrial ? "checked" : ""} />
+          <span>Deneme Süresi (Otomatik yenileme iptal hatırlatıcısı)</span>
+        </label>
+        <div class="modal-actions">
+          <button class="btn primary" onclick="saveSub('${subId || ""}')">Kaydet</button>
+          ${existing ? `<button class="btn danger" onclick="deleteSub('${existing.id}')">Sil</button>` : ""}
+          <button class="btn" onclick="closeModal()">İptal</button>
+        </div>
+      `);
+    }
+
+    function saveSub(subId) {
+      const name = document.getElementById("subName").value.trim();
+      const amount = Math.round(Number(document.getElementById("subAmt").value) || 0);
+      const billingDay = Math.max(1, Math.min(31, Math.round(Number(document.getElementById("subDay").value) || 1)));
+      const cycle = document.getElementById("subCycle").value === "yearly" ? "yearly" : "monthly";
+      const color = document.getElementById("subColor").value;
+      const isTrial = document.getElementById("subTrialChk").checked;
+      if (!name || amount <= 0) return;
+      undoSnapshot = JSON.stringify(state);
+      if (subId) {
+        const s = state.subscriptions.find((x) => x.id === subId);
+        if (s) { s.name = name; s.amount = amount; s.billingDay = billingDay; s.cycle = cycle; s.color = color; s.isTrial = isTrial; }
+      } else {
+        state.subscriptions.push({ id: `sub-${Date.now()}`, name, amount, billingDay, cycle, isTrial, billingMonth: 12, symbol: "creditcard.fill", color });
+      }
+      saveState();
+      renderWidgets();
+      closeModal();
+      showToast(`"${name}" kaydedildi.`, true);
+    }
+
+    function deleteSub(subId) {
+      undoSnapshot = JSON.stringify(state);
+      state.subscriptions = state.subscriptions.filter((s) => s.id !== subId);
+      saveState();
+      renderWidgets();
+      closeModal();
+      showToast("Abonelik silindi.", true);
+    }
+
+    function setTheme(mode) {
+      currentTheme = mode;
+      document.body.classList.toggle("light", mode === "light");
+      document.getElementById("btnDark").classList.toggle("active", mode === "dark");
+      document.getElementById("btnLight").classList.toggle("active", mode === "light");
+      renderWidgets();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modeCombined").classList.toggle("active", mode === "combined");
+      document.getElementById("modeTasks").classList.toggle("active", mode === "tasks");
+      document.getElementById("modeBudget").classList.toggle("active", mode === "budget");
+      renderWidgets();
+    }
+
+    function resetDemoState() {
+      state = createInitialState();
+      saveState();
+      renderWidgets();
+      showToast("Örnek Forint verileri geri yüklendi.");
+    }
+
+    renderWidgets();
+  </script>
+</body>
+</html>
