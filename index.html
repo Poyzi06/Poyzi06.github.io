@@ -303,6 +303,9 @@
       color: var(--sec);
       text-transform: uppercase;
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .link-btn {
       border: none;
@@ -763,7 +766,7 @@
       cursor: pointer;
     }
 
-    .form-group { margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; min-width: 0; }
     .form-group label {
       display: block;
       font-size: 11.5px;
@@ -773,17 +776,37 @@
     }
     .form-input, .form-select, .form-textarea {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-family: inherit;
       font-size: 16px;
       color: var(--text);
       outline: none;
     }
+    .form-input, .form-select { height: 44px; }
+    .form-textarea { height: auto; min-height: 76px; padding: 11px 12px; }
+    input[type="date"].form-input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 44px;
+      line-height: 22px;
+      padding: 10px 12px;
+      overflow: hidden;
+    }
+    input[type="date"].form-input::-webkit-date-and-time-value {
+      text-align: left;
+    }
     .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--indigo); }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .btn {
@@ -1019,6 +1042,7 @@
     let pendingPush = false;
     let lastSyncAt = "";
     let lastSyncError = "";
+    let lastRenderedDate = "";
     let syncState = "local"; // local | syncing | synced | error
 
     function pad2(n) { return String(n).padStart(2, "0"); }
@@ -1873,6 +1897,7 @@
 
     function render() {
       const now = new Date();
+      lastRenderedDate = toISODate(now);
       if (rolloverCycleIfNeeded(data, now)) {
         localStorage.setItem(DATA_KEY, JSON.stringify(data));
       }
@@ -2054,15 +2079,13 @@
           </div>
           <div id="fxPreview" class="fx-preview"></div>
         </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label>Açıklama</label>
-            <input id="expNoteInput" class="form-input" type="text" value="${existing ? escapeHtml(existing.note) : ""}" placeholder="Ör. Market, Kahve" />
-          </div>
-          <div class="form-group">
-            <label>Tarih</label>
-            <input id="expDateInput" class="form-input" type="date" value="${initDate}" />
-          </div>
+        <div class="form-group">
+          <label>Açıklama</label>
+          <input id="expNoteInput" class="form-input" type="text" value="${existing ? escapeHtml(existing.note) : ""}" placeholder="Ör. Market, Kahve" />
+        </div>
+        <div class="form-group">
+          <label>Tarih</label>
+          <input id="expDateInput" class="form-input" type="date" value="${initDate}" />
         </div>
         <div class="btn-row">
           <button class="btn primary" onclick="submitExpense('${existing ? escapeAttr(existing.id) : ""}')">${existing ? "Güncelle" : "Kaydet"}</button>
@@ -2600,17 +2623,27 @@
     if (syncCfg.gistId && syncCfg.token) {
       pullFromGist(true);
     }
+    function refreshIfDateChanged() {
+      const now = new Date();
+      const todayIso = toISODate(now);
+      const rolled = rolloverCycleIfNeeded(data, now);
+      if (rolled) localStorage.setItem(DATA_KEY, JSON.stringify(data));
+      if (rolled || todayIso !== lastRenderedDate) {
+        render();
+      }
+    }
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         flushPendingSync();
       } else if (document.visibilityState === "visible") {
-        if (rolloverCycleIfNeeded(data, new Date())) {
-          localStorage.setItem(DATA_KEY, JSON.stringify(data));
-          render();
-        }
+        refreshIfDateChanged();
         if (syncCfg.gistId && syncCfg.token) pullFromGist(true);
       }
     });
+    window.addEventListener("pageshow", () => {
+      refreshIfDateChanged();
+    });
+    setInterval(refreshIfDateChanged, 60000);
     window.addEventListener("pagehide", () => {
       flushPendingSync();
     });
