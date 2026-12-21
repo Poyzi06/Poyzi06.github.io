@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -23,7 +23,7 @@
       --divider: #1d273b;
       --text: #f4f7fb;
       --sec: #8e9bb0;
-      --muted: #5e6c84;
+      --muted: #7d8da6;
       --glass-nav: rgba(16, 22, 34, 0.82);
 
       --emerald: #22c55e;
@@ -49,7 +49,7 @@
       --divider: #e2e8f0;
       --text: #0f172a;
       --sec: #64748b;
-      --muted: #94a3b8;
+      --muted: #64748b;
       --glass-nav: rgba(255, 255, 255, 0.86);
 
       --emerald: #16a34a;
@@ -81,11 +81,17 @@
     }
 
     body {
-      background:
-        radial-gradient(560px 320px at 50% -60px, var(--bg-glow), transparent 72%),
-        var(--bg);
-      background-attachment: fixed;
+      position: relative;
+      background: var(--bg);
       transition: background-color 0.22s ease, color 0.22s ease;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(560px 320px at 50% -60px, var(--bg-glow), transparent 72%);
+      z-index: 0;
     }
 
     .app-shell {
@@ -568,72 +574,49 @@
       text-overflow: ellipsis;
     }
 
-    /* Quick Chips */
-    .chip-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 11px;
-    }
-    .chip-btn {
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 9px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-    .chip-btn:active { transform: scale(0.95); border-color: var(--indigo); color: var(--indigo); }
-
-    /* Filter Chips */
-    .filter-row {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .filter-chip {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--sec);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 7px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .filter-chip.active {
-      background: var(--indigo);
-      border-color: var(--indigo);
-      color: #fff;
-    }
-
-    /* Inline Done/Delete Buttons */
-    .done-btn {
+    /* Inline Circular Task Check (44x44 touch target, 28px visual ring) */
+    .task-check-btn {
+      width: 44px;
+      height: 44px;
+      margin: -7px -7px -7px 0;
+      border-radius: 50%;
       border: none;
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 7px 11px;
-      border-radius: 10px;
+      background: transparent;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      white-space: nowrap;
       flex-shrink: 0;
+      position: relative;
+      transition: transform 0.14s ease;
     }
-    .done-btn:active { transform: scale(0.94); }
+    .task-check-btn::before {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      transition: all 0.16s ease;
+    }
+    .task-check-btn svg { position: relative; z-index: 1; }
+    .task-check-btn:active { transform: scale(0.9); }
+    .task-check-btn.done { color: #fff; }
+    .task-check-btn.done::before {
+      border-color: var(--emerald);
+      background: var(--emerald);
+    }
+    .fx-preview {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-bg);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+    }
     .del-btn {
       border: none;
       background: var(--coral-bg);
@@ -795,7 +778,7 @@
       border-radius: 12px;
       padding: 11px 12px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 16px;
       color: var(--text);
       outline: none;
     }
@@ -1000,7 +983,12 @@
       "tv.fill": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>',
       "wifi": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
       "figure.run": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="m7 21 3-6 3 2v4"/><path d="m10 15 2-5 4 2 3-2"/></svg>',
+      "gamecontroller.fill": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="0.8" fill="currentColor"/><circle cx="17.5" cy="13" r="0.8" fill="currentColor"/></svg>',
+      "book.fill": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+      "house.fill": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg>',
+      "bolt.fill": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
       "creditcard.fill": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+      "check": '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
       "sun": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
       "moon": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
       "alert": '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
@@ -1015,13 +1003,22 @@
     const SYNC_KEY = "life_radar_sync_v1";
     const THEME_KEY = "life_radar_theme_v1";
     const TR_MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+    const TR_MONTHS_FULL = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
     const TR_DAYS = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+    const SUB_ICONS = [
+      "music.note", "tv.fill", "play.rectangle.fill", "icloud.fill",
+      "wifi", "figure.run", "gamecontroller.fill", "book.fill",
+      "house.fill", "bolt.fill", "sparkles", "creditcard.fill"
+    ];
+    const DEFAULT_FX_TO_HUF = { "€": 405, "$": 385, "₺": 11, "Ft": 1 };
 
     let activeTab = "home";
-    let taskFilter = "all";
     let undoSnapshot = null;
     let toastTimer = null;
     let syncDebounceTimer = null;
+    let pendingPush = false;
+    let lastSyncAt = "";
+    let lastSyncError = "";
     let syncState = "local"; // local | syncing | synced | error
 
     function pad2(n) { return String(n).padStart(2, "0"); }
@@ -1041,13 +1038,66 @@
       return Math.round((ua - ub) / 86400000);
     }
     function getDaysInMonth(y, mIdx) { return new Date(y, mIdx + 1, 0).getDate(); }
+    function formatShortDate(d) { return `${d.getDate()} ${TR_MONTHS[d.getMonth()]}`; }
     function formatHeaderDate(now = new Date()) {
       return `${now.getDate()} ${TR_MONTHS[now.getMonth()]} · ${TR_DAYS[now.getDay()]}`;
+    }
+    function getBudgetCycleBounds(now = new Date(), resetDay = 15) {
+      const today = startOfDay(now);
+      const safeReset = Math.max(1, Math.min(28, Math.round(Number(resetDay) || 15)));
+      const y = today.getFullYear(), m = today.getMonth();
+      let cycleStart, nextReset;
+      if (today.getDate() >= safeReset) {
+        cycleStart = new Date(y, m, safeReset);
+        nextReset = new Date(y, m + 1, safeReset);
+      } else {
+        cycleStart = new Date(y, m - 1, safeReset);
+        nextReset = new Date(y, m, safeReset);
+      }
+      const cycleEnd = new Date(nextReset.getFullYear(), nextReset.getMonth(), nextReset.getDate() - 1);
+      const totalDays = Math.max(1, diffDays(nextReset, cycleStart));
+      const elapsedDays = Math.max(1, Math.min(totalDays, diffDays(today, cycleStart) + 1));
+      const remainingDays = Math.max(1, diffDays(nextReset, today));
+      const cycleRatio = Math.max(0, Math.min(1, elapsedDays / totalDays));
+      return {
+        resetDay: safeReset,
+        cycleStart,
+        cycleEnd,
+        nextReset,
+        cycleKey: toISODate(cycleStart),
+        totalDays,
+        elapsedDays,
+        remainingDays,
+        cycleRatio,
+        periodLabel: `${formatShortDate(cycleStart)} – ${formatShortDate(cycleEnd)}`,
+        nextResetLabel: formatShortDate(nextReset),
+      };
+    }
+    function getDefaultFxRate(fromCur, toCur) {
+      if (fromCur === toCur) return 1;
+      const saved = data?.settings?.fxRates || {};
+      const key = `${fromCur}_${toCur}`;
+      if (Number(saved[key]) > 0) return Number(saved[key]);
+      const invKey = `${toCur}_${fromCur}`;
+      if (Number(saved[invKey]) > 0) {
+        return Number((1 / Number(saved[invKey])).toFixed(toCur === "Ft" ? 2 : 4));
+      }
+      const fromHuf = DEFAULT_FX_TO_HUF[fromCur] || 1;
+      const toHuf = DEFAULT_FX_TO_HUF[toCur] || 1;
+      return Number((fromHuf / toHuf).toFixed(toCur === "Ft" ? 2 : 4));
     }
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (ch) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[ch]));
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/[^a-zA-Z0-9_-]/g, "");
+    }
+    function roundMoney(amount, currency = "Ft") {
+      const n = Number(amount) || 0;
+      if (currency === "Ft") return Math.round(n);
+      return Math.round(n * 100) / 100;
     }
     function formatCompactNumber(val, decimals = 1) {
       return String(Number(val.toFixed(decimals))).replace(".", ",");
@@ -1063,8 +1113,11 @@
         numStr = `${formatCompactNumber(abs / 1000000, abs >= 10000000 ? 1 : 2)}M`;
       } else if (short && abs >= 1000) {
         numStr = `${formatCompactNumber(abs / 1000, 1)}k`;
-      } else if (compact && abs >= 1000000) {
-        numStr = `${formatCompactNumber(abs / 1000000, 2)}M`;
+      } else if (compact && abs >= 10000 && currency === "Ft") {
+        numStr = `${formatCompactNumber(abs / 1000, 1)}k`;
+      } else if (currency !== "Ft" && Math.abs(abs - Math.round(abs)) >= 0.005) {
+        const fixed = abs.toFixed(2).split(".");
+        numStr = `${fixed[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${fixed[1]}`;
       } else {
         numStr = String(Math.round(abs)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
       }
@@ -1079,15 +1132,19 @@
         const d = today.getDate() + delta;
         return d <= dim ? d : d - dim;
       };
+      const cycle = getBudgetCycleBounds(today, 15);
       return {
-        version: 2,
+        version: 3,
         updatedAt: now.toISOString(),
         settings: {
           currency: "Ft",
           monthlyBudget: 250000,
+          budgetResetDay: 15,
           includeUpcomingBills: true,
           theme: "dark",
+          fxRates: { "€_Ft": 405, "$_Ft": 385, "₺_Ft": 11 },
         },
+        currentCycle: cycle.cycleKey,
         currentMonth: toYearMonth(today),
         expenses: [
           { id: "exp-1", amount: 38500, note: "Market (Aldi/Lidl)", date: addDaysISO(today, -3) },
@@ -1114,15 +1171,25 @@
       };
     }
 
-    function rolloverMonthIfNeeded(d, now = new Date()) {
-      const ym = toYearMonth(now);
-      if (!d.currentMonth) { d.currentMonth = ym; return false; }
-      if (d.currentMonth !== ym) {
+    function rolloverCycleIfNeeded(d, now = new Date()) {
+      const resetDay = Math.max(1, Math.min(28, Math.round(Number(d.settings?.budgetResetDay) || 15)));
+      const cycle = getBudgetCycleBounds(now, resetDay);
+      // Graceful migration from old calendar-month schema without wiping expenses
+      if (!d.currentCycle) {
+        d.currentCycle = cycle.cycleKey;
+        return true;
+      }
+      if (d.currentCycle < cycle.cycleKey) {
+        const prevStart = parseISODate(d.currentCycle);
+        const period = prevStart
+          ? getBudgetCycleBounds(prevStart, resetDay).periodLabel
+          : (d.currentMonth || d.currentCycle);
         const spent = (d.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
         if (!Array.isArray(d.history)) d.history = [];
-        d.history.push({ month: d.currentMonth, total: spent, budget: Number(d.settings?.monthlyBudget) || 250000 });
+        d.history.push({ period, cycleKey: d.currentCycle, month: period, total: spent, budget: Number(d.settings?.monthlyBudget) || 250000 });
         if (d.history.length > 24) d.history = d.history.slice(-24);
-        d.currentMonth = ym;
+        d.currentCycle = cycle.cycleKey;
+        d.currentMonth = toYearMonth(now);
         d.expenses = [];
         d.updatedAt = now.toISOString();
         return true;
@@ -1140,7 +1207,9 @@
             if (!Array.isArray(parsed.subscriptions)) parsed.subscriptions = [];
             if (!Array.isArray(parsed.history)) parsed.history = [];
             if (parsed.settings.includeUpcomingBills === undefined) parsed.settings.includeUpcomingBills = true;
-            if (rolloverMonthIfNeeded(parsed, new Date())) {
+            if (!parsed.settings.budgetResetDay) parsed.settings.budgetResetDay = 15;
+            if (!parsed.settings.fxRates) parsed.settings.fxRates = { "€_Ft": 405, "$_Ft": 385, "₺_Ft": 11 };
+            if (rolloverCycleIfNeeded(parsed, new Date())) {
               localStorage.setItem(DATA_KEY, JSON.stringify(parsed));
             }
             return parsed;
@@ -1163,7 +1232,10 @@
     function saveSyncConfig(cfg) {
       syncCfg = cfg;
       localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
-      syncState = cfg.gistId && cfg.token ? "synced" : "local";
+      if (!cfg.gistId || !cfg.token) {
+        syncState = "local";
+        lastSyncError = "";
+      }
       updateSyncUI();
     }
 
@@ -1182,7 +1254,9 @@
     function toggleTheme() {
       isLight = !isLight;
       localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+      data.settings.theme = isLight ? "light" : "dark";
       applyTheme();
+      commitData(true);
       render();
     }
 
@@ -1208,18 +1282,29 @@
     }
 
     function commitData(pushRemote = true) {
+      rolloverCycleIfNeeded(data, new Date());
       data.updatedAt = new Date().toISOString();
       localStorage.setItem(DATA_KEY, JSON.stringify(data));
       if (pushRemote && syncCfg.gistId && syncCfg.token) {
+        pendingPush = true;
         syncState = "syncing";
         updateSyncUI();
         clearTimeout(syncDebounceTimer);
-        syncDebounceTimer = setTimeout(() => pushToGist(), 650);
+        syncDebounceTimer = setTimeout(() => { flushPendingSync(); }, 650);
       }
+    }
+
+    function flushPendingSync() {
+      clearTimeout(syncDebounceTimer);
+      if (pendingPush && syncCfg.gistId && syncCfg.token) {
+        return pushToGist();
+      }
+      return Promise.resolve(false);
     }
 
     async function pullFromGist(silent = true) {
       if (!syncCfg.gistId || !syncCfg.token) return false;
+      if (pendingPush) return pushToGist();
       syncState = "syncing";
       updateSyncUI();
       try {
@@ -1235,26 +1320,31 @@
         const file = gist.files && gist.files["life-radar-data.json"];
         if (file && file.content) {
           const remote = JSON.parse(file.content);
+          if (pendingPush) return pushToGist();
           const remoteTime = Date.parse(remote.updatedAt || 0) || 0;
           const localTime = Date.parse(data.updatedAt || 0) || 0;
-          if (remoteTime > localTime) {
+          if (remote && typeof remote === "object" && !Array.isArray(remote) && remote.settings && remoteTime > localTime) {
             data = remote;
-            rolloverMonthIfNeeded(data, new Date());
+            if (!data.settings.budgetResetDay) data.settings.budgetResetDay = 15;
+            if (!data.settings.fxRates) data.settings.fxRates = { "€_Ft": 405, "$_Ft": 385, "₺_Ft": 11 };
+            rolloverCycleIfNeeded(data, new Date());
             localStorage.setItem(DATA_KEY, JSON.stringify(data));
             render();
             if (!silent) showToast("Buluttan güncel veriler çekildi ✓");
           } else if (localTime > remoteTime) {
-            await pushToGist();
-            return true;
+            return pushToGist();
           }
         }
+        lastSyncAt = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        lastSyncError = "";
         syncState = "synced";
         updateSyncUI();
         return true;
       } catch (err) {
+        lastSyncError = err.message || String(err);
         syncState = "error";
         updateSyncUI();
-        if (!silent) showToast(`Senkron hatası: ${err.message}`);
+        if (!silent) showToast(`Senkron hatası: ${lastSyncError}`);
         return false;
       }
     }
@@ -1271,6 +1361,7 @@
             Authorization: `Bearer ${syncCfg.token}`,
             "Content-Type": "application/json",
           },
+          keepalive: true,
           body: JSON.stringify({
             files: {
               "life-radar-data.json": {
@@ -1280,10 +1371,14 @@
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        pendingPush = false;
+        lastSyncAt = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        lastSyncError = "";
         syncState = "synced";
         updateSyncUI();
         return true;
-      } catch (_) {
+      } catch (err) {
+        lastSyncError = err.message || String(err);
         syncState = "error";
         updateSyncUI();
         return false;
@@ -1315,16 +1410,21 @@
 
     function getTaskStatus(task, now = new Date()) {
       const today = startOfDay(now);
-      const last = parseISODate(task.lastDone) || today;
+      const last = parseISODate(task.lastDone);
       const interval = Math.max(1, Number(task.intervalDays) || 1);
+      if (!last) {
+        return { daysSince: interval, ratio: 1, clampedPct: 100, level: "overdue", label: "Vakti geldi" };
+      }
       const daysSince = Math.max(0, diffDays(today, last));
       const ratio = daysSince / interval;
       const level = daysSince >= interval ? "overdue" : ratio >= 0.7 ? "soon" : "fresh";
+      const hasHistory = Array.isArray(task.history) ? task.history.length > 0 : true;
       let label;
-      if (daysSince === 0) label = "Bugün";
+      if (!hasHistory && daysSince >= interval) label = "Vakti geldi";
+      else if (daysSince === 0) label = "Bugün";
       else if (daysSince === 1 && interval > 1) label = "Dün";
       else if (daysSince > interval) label = `${daysSince - interval}g gecikti`;
-      else if (daysSince === interval) label = "Bugün vakti";
+      else if (daysSince === interval) label = "Vakti geldi";
       else label = `${daysSince}g önce`;
       return { daysSince, ratio, clampedPct: Math.round(Math.max(0.06, Math.min(1, ratio)) * 100), level, label };
     }
@@ -1352,37 +1452,44 @@
     function getBudgetSummary(now = new Date()) {
       const today = startOfDay(now);
       const budget = Math.max(1, Number(data.settings.monthlyBudget) || 250000);
+      const resetDay = Math.max(1, Math.min(28, Math.round(Number(data.settings.budgetResetDay) || 15)));
       const includeUpcomingBills = data.settings.includeUpcomingBills !== false;
+      const cycle = getBudgetCycleBounds(today, resetDay);
       const spent = data.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const subsMonthly = Math.round(data.subscriptions.reduce((s, sub) => {
+      const subsYearly = roundMoney(data.subscriptions.reduce((s, sub) => {
         if (sub.isTrial) return s;
-        return s + (sub.cycle === "yearly" ? sub.amount / 12 : sub.amount);
-      }, 0));
+        return s + (sub.cycle === "yearly" ? Number(sub.amount) || 0 : (Number(sub.amount) || 0) * 12);
+      }, 0), data.settings.currency || "Ft");
+      const subsMonthly = Math.round(subsYearly / 12);
       const trialsCount = data.subscriptions.filter((s) => s.isTrial).length;
-      const upcomingBillsThisMonth = Math.round(data.subscriptions.reduce((s, sub) => {
+      const upcomingBillsThisCycle = Math.round(data.subscriptions.reduce((s, sub) => {
         if (sub.isTrial) return s;
         const b = getNextBillingInfo(sub, today);
-        const sameMonth = b.nextDate.getFullYear() === today.getFullYear() && b.nextDate.getMonth() === today.getMonth();
-        return s + (sameMonth && b.daysLeft >= 0 ? (Number(sub.amount) || 0) : 0);
+        if (b.nextDate >= today && b.nextDate < cycle.nextReset) {
+          return s + (Number(sub.amount) || 0);
+        }
+        return s;
       }, 0));
 
-      const dim = getDaysInMonth(today.getFullYear(), today.getMonth());
-      const remainingDays = Math.max(1, dim - today.getDate() + 1);
-      const monthRatio = today.getDate() / dim;
       const spendRatio = spent / budget;
       const remaining = budget - spent;
-      const effectiveRemaining = includeUpcomingBills ? remaining - upcomingBillsThisMonth : remaining;
-      const dailyAllowance = effectiveRemaining > 0 ? Math.floor(effectiveRemaining / remainingDays) : 0;
+      const effectiveRemaining = includeUpcomingBills ? remaining - upcomingBillsThisCycle : remaining;
+      const dailyAllowance = effectiveRemaining > 0 ? Math.floor(effectiveRemaining / cycle.remainingDays) : 0;
 
       let paceStatus = "good", paceLabel = "Tempon İyi";
       if (effectiveRemaining <= 0 || spendRatio >= 1) { paceStatus = "over"; paceLabel = "Limit Aşıldı"; }
-      else if (spendRatio > 0.92 || spendRatio - monthRatio > 0.18) { paceStatus = "over"; paceLabel = "Hızlı"; }
-      else if (spendRatio - monthRatio > 0.05) { paceStatus = "warn"; paceLabel = "Dikkat"; }
+      else if (spendRatio > 0.92 || spendRatio - cycle.cycleRatio > 0.18) { paceStatus = "over"; paceLabel = "Hızlı"; }
+      else if (spendRatio - cycle.cycleRatio > 0.05) { paceStatus = "warn"; paceLabel = "Dikkat"; }
 
       return {
-        spent, budget, remaining, effectiveRemaining, upcomingBillsThisMonth, includeUpcomingBills,
-        spendRatio, percentUsed: Math.round(spendRatio * 100), monthRatio, remainingDays, dailyAllowance,
-        subsMonthly, subsYearly: subsMonthly * 12, trialsCount, paceStatus, paceLabel,
+        spent, budget, remaining, effectiveRemaining,
+        upcomingBillsThisMonth: upcomingBillsThisCycle,
+        upcomingBillsThisCycle,
+        includeUpcomingBills,
+        spendRatio, percentUsed: Math.round(spendRatio * 100),
+        monthRatio: cycle.cycleRatio, cycleRatio: cycle.cycleRatio,
+        cycle, remainingDays: cycle.remainingDays, dailyAllowance,
+        subsMonthly, subsYearly, trialsCount, paceStatus, paceLabel,
       };
     }
 
@@ -1452,7 +1559,7 @@
       ctx.lineCap = "round";
       ctx.stroke();
 
-      const paceAngle = start + budget.monthRatio * Math.PI * 2;
+      const paceAngle = start + budget.cycleRatio * Math.PI * 2;
       const px = cx + r * Math.cos(paceAngle);
       const py = cy + r * Math.sin(paceAngle);
       ctx.beginPath();
@@ -1481,6 +1588,16 @@
       });
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function formatSubSchedule(sub) {
+      if (sub.cycle === "yearly") {
+        const mIdx = Math.max(0, Math.min(11, (Number(sub.billingMonth) || 1) - 1));
+        const maxD = getDaysInMonth(new Date().getFullYear(), mIdx);
+        const clampedDay = Math.min(Math.max(1, Number(sub.billingDay) || 1), maxD);
+        return `Her yıl ${clampedDay} ${TR_MONTHS[mIdx]}`;
+      }
+      return `Her ayın ${sub.billingDay}. günü · Aylık`;
     }
 
     function renderHomeView(cur, budget, tasks, subs) {
@@ -1512,11 +1629,12 @@
 
       const taskTiles = tasks.slice(0, 4).map(({ task, status }) => {
         const tok = tokFor(status.level);
+        const safeId = escapeAttr(task.id);
         return `
-          <div class="task-tile" onclick="completeTask('${task.id}')" title="Bugün yapıldı olarak işaretle">
+          <div class="task-tile" onclick="completeTask('${safeId}')" title="Bugün yapıldı olarak işaretle">
             <div class="task-tile-top">
               <div class="task-ico" style="background:var(--${tok}-bg);color:var(--${tok})">${getIconSvg(task.symbol)}</div>
-              <button class="task-more" onclick="event.stopPropagation(); openTaskSheet('${task.id}')" aria-label="Düzenle">⋯</button>
+              <button class="task-more" onclick="event.stopPropagation(); openTaskSheet('${safeId}')" aria-label="Düzenle">⋯</button>
             </div>
             <div class="task-name">${escapeHtml(task.name)}</div>
             <div class="task-meta">
@@ -1530,12 +1648,13 @@
       const subRows = subs.slice(0, 3).map(({ sub, billing }) => {
         const cTok = ["emerald", "amber", "coral", "indigo"].includes(sub.color) ? sub.color : "indigo";
         const pillCls = sub.isTrial || billing.daysLeft <= 2 ? "coral" : billing.daysLeft <= 5 ? "amber" : "neutral";
+        const safeId = escapeAttr(sub.id);
         return `
-          <div class="row-item" onclick="openSubSheet('${sub.id}')">
+          <div class="row-item" onclick="openSubSheet('${safeId}')">
             <div class="row-ico" style="background:var(--${cTok}-bg);color:var(--${cTok})">${getIconSvg(sub.symbol)}</div>
             <div class="row-body">
               <div class="row-title">${escapeHtml(sub.name)} ${sub.isTrial ? '<span class="pill coral" style="font-size:9px;padding:1.5px 6px;">Deneme</span>' : ""}</div>
-              <div class="row-sub">Her ayın ${sub.billingDay}. günü · ${sub.cycle === "yearly" ? "Yıllık" : "Aylık"}</div>
+              <div class="row-sub">${formatSubSchedule(sub)}</div>
             </div>
             <div class="row-right">
               <div class="row-amt">${formatCurrency(sub.amount, cur, { compact: true })}</div>
@@ -1550,7 +1669,7 @@
 
           <section class="card">
             <div class="section-head">
-              <h2>Aylık Bütçe</h2>
+              <h2>Aylık Bütçe · ${budget.cycle.periodLabel}</h2>
               <span class="pill ${paceTok}">${budget.paceLabel}</span>
             </div>
             <div class="hero-top">
@@ -1558,7 +1677,7 @@
               <div class="hero-stats">
                 <div class="hero-amount">${formatCurrency(budget.spent, cur, { compact: true })}</div>
                 <div class="hero-limit">/ ${formatCurrency(budget.budget, cur, { compact: true })} bütçe</div>
-                <div class="hero-sub">Kalan faturalar: ${formatCurrency(budget.upcomingBillsThisMonth, cur, { compact: true })} · ${budget.remainingDays} gün kaldı</div>
+                <div class="hero-sub">Fatura: ${formatCurrency(budget.upcomingBillsThisCycle, cur, { compact: true })} · ${budget.cycle.nextResetLabel} (${budget.remainingDays}g)</div>
               </div>
             </div>
             <div class="hero-foot">
@@ -1566,7 +1685,7 @@
                 <div class="k">${budget.effectiveRemaining > 0 ? "Gerçek Günlük Güvenli Limit" : "Bütçe Aşımı"}</div>
                 <div class="v ${dailyTok}">${formatCurrency(budget.effectiveRemaining > 0 ? budget.dailyAllowance : Math.abs(budget.effectiveRemaining), cur)}</div>
               </div>
-              <button class="mini-cta" onclick="openExpenseSheet()">+ Ekle</button>
+              <button class="mini-cta" onclick="openExpenseSheet()">+ Harcama Ekle</button>
             </div>
           </section>
 
@@ -1594,32 +1713,33 @@
     }
 
     function renderBudgetView(cur, budget) {
-      const chips = cur === "Ft"
-        ? [[1500, "Kahve"], [3500, "Yemek"], [10000, "Market"], [25000, "Alışveriş"]]
-        : [[100, "Kahve"], [250, "Yemek"], [500, "Market"], [1000, "Alışveriş"]];
-
-      const expRows = [...data.expenses].reverse().map((e) => `
-        <div class="row-item" style="cursor:default;">
+      const expRows = [...data.expenses].reverse().map((e) => {
+        const origBadge = e.origCurrency && e.origCurrency !== cur && e.origAmount
+          ? `${formatCurrency(e.origAmount, e.origCurrency)} · `
+          : "";
+        const safeId = escapeAttr(e.id);
+        return `
+        <div class="row-item" onclick="openExpenseSheet('${safeId}')">
           <div class="row-ico" style="background:var(--indigo-bg);color:var(--indigo)">${getIconSvg("creditcard.fill")}</div>
           <div class="row-body">
             <div class="row-title">${escapeHtml(e.note)}</div>
-            <div class="row-sub">${escapeHtml(e.date)}</div>
+            <div class="row-sub">${escapeHtml(origBadge)}${escapeHtml(e.date)}</div>
           </div>
           <div class="row-right" style="flex-direction:row;align-items:center;gap:8px;">
             <div class="row-amt">${formatCurrency(e.amount, cur)}</div>
-            <button class="del-btn" onclick="deleteExpense('${e.id}')">Sil</button>
+            <button class="del-btn" onclick="event.stopPropagation(); deleteExpense('${safeId}')">Sil</button>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
 
       const histHtml = data.history && data.history.length > 0 ? `
         <section class="card">
-          <div class="section-head"><h2>Geçmiş Aylar</h2></div>
+          <div class="section-head"><h2>Geçmiş Dönemler</h2></div>
           <div class="list-stack">
             ${[...data.history].reverse().map((h) => `
               <div class="row-item" style="cursor:default;">
                 <div class="row-body">
-                  <div class="row-title">${escapeHtml(h.month)}</div>
+                  <div class="row-title">${escapeHtml(h.period || h.month)}</div>
                   <div class="row-sub">Limit: ${formatCurrency(h.budget, cur)}</div>
                 </div>
                 <div class="row-amt">${formatCurrency(h.total, cur)}</div>
@@ -1631,20 +1751,18 @@
         <div class="tab-view">
           <section class="card">
             <div class="section-head">
-              <h2>Bütçe Özeti</h2>
-              <button class="link-btn" onclick="openBudgetSettingsSheet()">Limiti Düzenle</button>
+              <h2>Bütçe Özeti · ${budget.cycle.periodLabel}</h2>
+              <button class="link-btn" onclick="openBudgetSettingsSheet()">Ayarla</button>
             </div>
             <div class="kpi-grid">
               <div class="kpi-box"><div class="k">Harcanan</div><div class="v">${formatCurrency(budget.spent, cur, { compact: true })}</div></div>
-              <div class="kpi-box"><div class="k">Kalan Fatura</div><div class="v">${formatCurrency(budget.upcomingBillsThisMonth, cur, { compact: true })}</div></div>
+              <div class="kpi-box"><div class="k">Kalan Fatura</div><div class="v">${formatCurrency(budget.upcomingBillsThisCycle, cur, { compact: true })}</div></div>
               <div class="kpi-box"><div class="k">Günlük Limit</div><div class="v" style="color:var(--${budget.effectiveRemaining > 0 ? "emerald" : "coral"})">${formatCurrency(budget.dailyAllowance, cur, { short: true })}</div></div>
             </div>
-            <div class="chip-row">
-              ${chips.map(([amt, note]) => `<button class="chip-btn" onclick="quickAddExpense(${amt}, '${note}')">+${formatCurrency(amt, cur, { short: true, omitUnit: cur === "Ft" })}</button>`).join("")}
-            </div>
+            <div style="font-size:11px;color:var(--sec);margin-top:9px;">Sonraki yenilenme: <strong>${budget.cycle.nextResetLabel}</strong> (${budget.remainingDays} gün kaldı)</div>
             <div style="margin-top:11px;">
               <label class="toggle-row">
-                <span>Bu ay kalan faturaları günlük limitten düş</span>
+                <span>Dönem içi kalan faturaları günlük limitten düş</span>
                 <input type="checkbox" ${budget.includeUpcomingBills ? "checked" : ""} onchange="toggleIncludeBills(this.checked)" />
               </label>
             </div>
@@ -1652,11 +1770,11 @@
 
           <section class="card">
             <div class="section-head">
-              <h2>Bu Ayki Harcamalar (${data.expenses.length})</h2>
-              <button class="mini-cta" onclick="openExpenseSheet()" style="padding:6px 11px;font-size:11.5px;">+ Özel</button>
+              <h2>Bu Dönem Harcamaları (${data.expenses.length})</h2>
+              <button class="mini-cta" onclick="openExpenseSheet()" style="padding:6px 11px;font-size:11.5px;">+ Harcama Ekle</button>
             </div>
             <div class="list-stack">
-              ${expRows || '<div class="empty-state">Bu ay henüz harcama girilmedi.</div>'}
+              ${expRows || '<div class="empty-state">Bu dönem henüz harcama girilmedi.</div>'}
             </div>
           </section>
 
@@ -1666,43 +1784,34 @@
     }
 
     function renderTasksView(tasks) {
-      const filters = [
-        ["all", "Tümü"],
-        ["overdue", "Geciken"],
-        ["soon", "Yaklaşan"],
-        ["fresh", "Taze"],
-      ];
-      const filtered = taskFilter === "all" ? tasks : tasks.filter((t) => t.status.level === taskFilter);
-
-      const rows = filtered.map(({ task, status }) => {
+      const overdueCount = tasks.filter((t) => t.status.level === "overdue").length;
+      const rows = tasks.map(({ task, status }) => {
         const tok = tokFor(status.level);
         const stats = getTaskStats(task);
+        const isDoneToday = status.daysSince === 0 && stats.count > 0;
         const avgStr = stats.avgIntervalDays !== null ? ` · Ort. ${stats.avgIntervalDays}g` : "";
+        const safeId = escapeAttr(task.id);
         return `
-          <div class="row-item" onclick="openTaskSheet('${task.id}')">
+          <div class="row-item" onclick="openTaskSheet('${safeId}')">
             <div class="row-ico" style="background:var(--${tok}-bg);color:var(--${tok})">${getIconSvg(task.symbol)}</div>
             <div class="row-body">
               <div class="row-title">${escapeHtml(task.name)}</div>
               <div class="row-sub" style="color:var(--${tok});font-weight:600;">${status.label} <span style="color:var(--sec);font-weight:500;">· Her ${task.intervalDays}g${avgStr}</span></div>
               <div class="bar-track" style="margin-top:6px;"><div class="bar-fill" style="width:${status.clampedPct}%;background:var(--${tok})"></div></div>
             </div>
-            <button class="done-btn" onclick="event.stopPropagation(); completeTask('${task.id}')">✓ Yaptım</button>
+            <button class="task-check-btn ${isDoneToday ? "done" : ""}" onclick="event.stopPropagation(); toggleTaskDoneToday('${safeId}')" aria-label="${isDoneToday ? "Bugün işaretlemesini geri al" : "Bugün yaptım olarak işaretle"}">${getIconSvg("check")}</button>
           </div>`;
       }).join("");
 
       return `
         <div class="tab-view">
-          <div class="filter-row">
-            ${filters.map(([id, label]) => `<button class="filter-chip ${taskFilter === id ? "active" : ""}" onclick="setTaskFilter('${id}')">${label}</button>`).join("")}
-          </div>
-
           <section class="card">
             <div class="section-head">
-              <h2>Periyodik Görevler (${filtered.length})</h2>
+              <h2>Periyodik Görevler (${tasks.length}${overdueCount > 0 ? ` · ${overdueCount} bekleyen` : ""})</h2>
               <button class="mini-cta" onclick="openTaskSheet(null)" style="padding:6px 11px;font-size:11.5px;">+ Yeni</button>
             </div>
             <div class="list-stack">
-              ${rows || '<div class="empty-state">Bu filtrede görev yok.</div>'}
+              ${rows || '<div class="empty-state">Henüz periyodik görev eklenmedi.</div>'}
             </div>
           </section>
         </div>
@@ -1716,12 +1825,13 @@
       const renderItem = ({ sub, billing }) => {
         const cTok = ["emerald", "amber", "coral", "indigo"].includes(sub.color) ? sub.color : "indigo";
         const pillCls = sub.isTrial || billing.daysLeft <= 2 ? "coral" : billing.daysLeft <= 5 ? "amber" : "neutral";
+        const safeId = escapeAttr(sub.id);
         return `
-          <div class="row-item" onclick="openSubSheet('${sub.id}')">
+          <div class="row-item" onclick="openSubSheet('${safeId}')">
             <div class="row-ico" style="background:var(--${cTok}-bg);color:var(--${cTok})">${getIconSvg(sub.symbol)}</div>
             <div class="row-body">
               <div class="row-title">${escapeHtml(sub.name)}</div>
-              <div class="row-sub">Ayın ${sub.billingDay}. günü · ${sub.cycle === "yearly" ? "Yıllık" : "Aylık"}</div>
+              <div class="row-sub">${formatSubSchedule(sub)}</div>
             </div>
             <div class="row-right">
               <div class="row-amt">${formatCurrency(sub.amount, cur)}</div>
@@ -1763,6 +1873,9 @@
 
     function render() {
       const now = new Date();
+      if (rolloverCycleIfNeeded(data, now)) {
+        localStorage.setItem(DATA_KEY, JSON.stringify(data));
+      }
       document.getElementById("headerDate").textContent = formatHeaderDate(now);
       const cur = data.settings.currency || "Ft";
       const budget = getBudgetSummary(now);
@@ -1803,16 +1916,6 @@
     // =========================================================================
     // Eylemler
     // =========================================================================
-    function setTaskFilter(f) { taskFilter = f; render(); }
-
-    function quickAddExpense(amount, note) {
-      undoSnapshot = JSON.stringify(data);
-      data.expenses.push({ id: `exp-${Date.now()}`, amount, note, date: toISODate(new Date()) });
-      commitData(true);
-      render();
-      showToast(`${formatCurrency(amount, data.settings.currency)} (${note}) eklendi.`, true);
-    }
-
     function deleteExpense(id) {
       undoSnapshot = JSON.stringify(data);
       data.expenses = data.expenses.filter((e) => e.id !== id);
@@ -1827,9 +1930,45 @@
       render();
     }
 
+    function isTaskDoneToday(task) {
+      const todayIso = toISODate(new Date());
+      const hasHist = Array.isArray(task.history) && task.history.length > 0;
+      return hasHist && task.lastDone === todayIso;
+    }
+
+    function toggleTaskDoneToday(id) {
+      const task = data.tasks.find((t) => t.id === id);
+      if (!task) return;
+      if (!isTaskDoneToday(task)) {
+        completeTask(id);
+        return;
+      }
+      undoSnapshot = JSON.stringify(data);
+      const todayIso = toISODate(new Date());
+      if (Array.isArray(task.history)) {
+        const lastIdx = task.history.map((h) => (typeof h === "string" ? h : h.date)).lastIndexOf(todayIso);
+        if (lastIdx >= 0) task.history.splice(lastIdx, 1);
+      }
+      if (Array.isArray(task.history) && task.history.length > 0) {
+        const prevDates = task.history
+          .map((h) => (typeof h === "string" ? h : h.date))
+          .sort();
+        task.lastDone = prevDates[prevDates.length - 1];
+      } else {
+        task.lastDone = addDaysISO(new Date(), -Math.max(1, Number(task.intervalDays) || 1));
+      }
+      commitData(true);
+      render();
+      showToast(`"${task.name}" geri alındı.`, true);
+    }
+
     function completeTask(id, note = "") {
       const task = data.tasks.find((t) => t.id === id);
       if (!task) return;
+      if (isTaskDoneToday(task) && !note) {
+        showToast(`"${task.name}" bugün zaten yapıldı.`);
+        return;
+      }
       undoSnapshot = JSON.stringify(data);
       recordTaskCompletion(task, note);
       commitData(true);
@@ -1843,9 +1982,22 @@
     function openSheet(html) {
       document.getElementById("sheetBody").innerHTML = `<div class="sheet-handle"></div>${html}`;
       document.getElementById("sheetBackdrop").classList.add("open");
+      document.body.style.overflow = "hidden";
     }
-    function closeSheet() { document.getElementById("sheetBackdrop").classList.remove("open"); }
+    function closeSheet() {
+      document.getElementById("sheetBackdrop").classList.remove("open");
+      document.getElementById("sheetBackdrop").style.paddingBottom = "0px";
+      document.body.style.overflow = "";
+    }
     function handleBackdropClick(e) { if (e.target.id === "sheetBackdrop") closeSheet(); }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        const bd = document.getElementById("sheetBackdrop");
+        if (!bd || !bd.classList.contains("open")) return;
+        const offset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+        bd.style.paddingBottom = offset > 40 ? `${offset}px` : "0px";
+      });
+    }
 
     function openQuickAddSheet() {
       openSheet(`
@@ -1871,37 +2023,135 @@
       `);
     }
 
-    function openExpenseSheet() {
-      const cur = data.settings.currency;
+    function openExpenseSheet(expId = null) {
+      const existing = expId ? data.expenses.find((e) => e.id === expId) : null;
+      const baseCur = data.settings.currency || "Ft";
+      const currencies = ["Ft", "₺", "€", "$"];
+      const initCur = existing && existing.origCurrency ? existing.origCurrency : baseCur;
+      const initAmt = existing ? (existing.origAmount !== undefined ? existing.origAmount : existing.amount) : "";
+      const initRate = existing && existing.fxRate ? existing.fxRate : getDefaultFxRate(initCur, baseCur);
+      const initDate = existing ? existing.date : toISODate(new Date());
+      const showFx = initCur !== baseCur;
+
       openSheet(`
-        <div class="sheet-head"><h3>Harcama Ekle</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
-        <div class="form-group">
-          <label>Tutar (${cur})</label>
-          <input id="expAmtInput" class="form-input" type="number" inputmode="decimal" placeholder="${cur === "Ft" ? "3500" : "250"}" autofocus />
+        <div class="sheet-head"><h3>${existing ? "Harcamayı Düzenle" : "Harcama Ekle"}</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Tutar</label>
+            <input id="expAmtInput" class="form-input" type="number" inputmode="decimal" step="any" value="${initAmt}" placeholder="${baseCur === "Ft" ? "3500" : "25"}" oninput="updateExpenseFxPreview()" />
+          </div>
+          <div class="form-group">
+            <label>Para Birimi</label>
+            <select id="expCurSelect" class="form-select" onchange="handleExpenseCurrencyChange()">
+              ${currencies.map((c) => `<option value="${c}" ${initCur === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Açıklama</label>
-          <input id="expNoteInput" class="form-input" type="text" placeholder="Ör. Market, Kahve, Ulaşım" />
+        <div id="fxWrap" style="display:${showFx ? "block" : "none"};">
+          <div class="form-group">
+            <label id="fxRateLabel">Kur (1 ${initCur} = ? ${baseCur})</label>
+            <input id="expFxRate" class="form-input" type="number" inputmode="decimal" step="any" value="${showFx ? initRate : ""}" oninput="updateExpenseFxPreview()" />
+          </div>
+          <div id="fxPreview" class="fx-preview"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Açıklama</label>
+            <input id="expNoteInput" class="form-input" type="text" value="${existing ? escapeHtml(existing.note) : ""}" placeholder="Ör. Market, Kahve" />
+          </div>
+          <div class="form-group">
+            <label>Tarih</label>
+            <input id="expDateInput" class="form-input" type="date" value="${initDate}" />
+          </div>
         </div>
         <div class="btn-row">
-          <button class="btn primary" onclick="submitExpense()">Kaydet</button>
-          <button class="btn" onclick="closeSheet()">İptal</button>
+          <button class="btn primary" onclick="submitExpense('${existing ? escapeAttr(existing.id) : ""}')">${existing ? "Güncelle" : "Kaydet"}</button>
+          ${existing ? `<button class="btn danger" onclick="deleteExpense('${escapeAttr(existing.id)}'); closeSheet();">Sil</button>` : `<button class="btn" onclick="closeSheet()">İptal</button>`}
         </div>
       `);
+      if (showFx) updateExpenseFxPreview();
     }
 
-    function submitExpense() {
-      const amt = Math.round(Number(document.getElementById("expAmtInput").value) || 0);
+    function handleExpenseCurrencyChange() {
+      const baseCur = data.settings.currency || "Ft";
+      const selectedCur = document.getElementById("expCurSelect").value;
+      const fxWrap = document.getElementById("fxWrap");
+      if (selectedCur === baseCur) {
+        fxWrap.style.display = "none";
+      } else {
+        fxWrap.style.display = "block";
+        document.getElementById("fxRateLabel").textContent = `Kur (1 ${selectedCur} = ? ${baseCur})`;
+        document.getElementById("expFxRate").value = getDefaultFxRate(selectedCur, baseCur);
+        updateExpenseFxPreview();
+      }
+    }
+
+    function updateExpenseFxPreview() {
+      const baseCur = data.settings.currency || "Ft";
+      const selEl = document.getElementById("expCurSelect");
+      const previewEl = document.getElementById("fxPreview");
+      if (!selEl || !previewEl) return;
+      const selectedCur = selEl.value;
+      if (selectedCur === baseCur) return;
+      const rawAmt = Number(document.getElementById("expAmtInput").value) || 0;
+      const rate = Number(document.getElementById("expFxRate").value) || 0;
+      const converted = roundMoney(rawAmt * rate, baseCur);
+      previewEl.textContent = rawAmt > 0 && rate > 0
+        ? `≈ ${formatCurrency(converted, baseCur)} olarak bütçeye eklenecek`
+        : `1 ${selectedCur} karşılığını ${baseCur} olarak girin`;
+    }
+
+    function submitExpense(expId = "") {
+      const baseCur = data.settings.currency || "Ft";
+      const selectedCur = document.getElementById("expCurSelect").value;
+      const rawAmt = Number(document.getElementById("expAmtInput").value);
       const note = document.getElementById("expNoteInput").value.trim() || "Harcama";
-      if (amt <= 0) return;
-      quickAddExpense(amt, note);
+      const expDate = document.getElementById("expDateInput")?.value || toISODate(new Date());
+      if (!Number.isFinite(rawAmt) || rawAmt <= 0) {
+        showToast("Lütfen 0'dan büyük bir tutar girin.");
+        return;
+      }
+
+      let finalAmt = roundMoney(rawAmt, baseCur);
+      const entry = { id: expId || `exp-${Date.now()}`, amount: finalAmt, note, date: expDate };
+      if (selectedCur !== baseCur) {
+        const rate = Number(document.getElementById("expFxRate").value);
+        if (!Number.isFinite(rate) || rate <= 0) {
+          showToast("Lütfen geçerli bir döviz kuru girin.");
+          return;
+        }
+        finalAmt = roundMoney(rawAmt * rate, baseCur);
+        if (finalAmt <= 0) {
+          showToast("Çevrilen tutar çok küçük (0 oldu).");
+          return;
+        }
+        entry.amount = finalAmt;
+        entry.origAmount = roundMoney(rawAmt, selectedCur);
+        entry.origCurrency = selectedCur;
+        entry.fxRate = rate;
+        if (!data.settings.fxRates) data.settings.fxRates = {};
+        data.settings.fxRates[`${selectedCur}_${baseCur}`] = rate;
+      }
+
+      undoSnapshot = JSON.stringify(data);
+      if (expId) {
+        const idx = data.expenses.findIndex((x) => x.id === expId);
+        if (idx >= 0) data.expenses[idx] = entry;
+      } else {
+        data.expenses.push(entry);
+      }
+      commitData(true);
+      render();
       closeSheet();
+      const extra = selectedCur !== baseCur ? ` (${formatCurrency(rawAmt, selectedCur)})` : "";
+      showToast(`${formatCurrency(finalAmt, baseCur)}${extra} ${expId ? "güncellendi" : "eklendi"}.`, true);
     }
 
     function openBudgetSettingsSheet() {
-      const cur = data.settings.currency;
+      const cur = data.settings.currency || "Ft";
+      const resetDay = Math.max(1, Math.min(28, Number(data.settings.budgetResetDay) || 15));
       openSheet(`
-        <div class="sheet-head"><h3>Bütçe Limiti</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+        <div class="sheet-head"><h3>Bütçe Ayarları</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
         <div class="form-row-2">
           <div class="form-group">
             <label>Aylık Limit</label>
@@ -1914,6 +2164,10 @@
             </select>
           </div>
         </div>
+        <div class="form-group">
+          <label>Bütçe Yenilenme Günü (1-28)</label>
+          <input id="bResetDay" class="form-input" type="number" inputmode="numeric" min="1" max="28" value="${resetDay}" />
+        </div>
         <div class="btn-row">
           <button class="btn primary" onclick="saveBudgetSettings()">Kaydet</button>
         </div>
@@ -1921,10 +2175,16 @@
     }
 
     function saveBudgetSettings() {
-      const limit = Math.round(Number(document.getElementById("bLimit").value) || 0);
+      const limit = Number(document.getElementById("bLimit").value);
       const cur = document.getElementById("bCur").value;
-      if (limit > 0) data.settings.monthlyBudget = limit;
+      const resetDay = Math.max(1, Math.min(28, Math.round(Number(document.getElementById("bResetDay").value) || 15)));
+      const prevResetDay = Number(data.settings.budgetResetDay) || 15;
+      if (Number.isFinite(limit) && limit > 0) data.settings.monthlyBudget = roundMoney(limit, cur);
       data.settings.currency = cur;
+      data.settings.budgetResetDay = resetDay;
+      if (prevResetDay !== resetDay) {
+        data.currentCycle = getBudgetCycleBounds(new Date(), resetDay).cycleKey;
+      }
       commitData(true);
       render();
       closeSheet();
@@ -1937,6 +2197,7 @@
       pickedIcon = existing ? existing.symbol : "leaf.fill";
       const stats = existing ? getTaskStats(existing) : null;
       const icons = ["leaf.fill", "bed.double.fill", "drop.fill", "car.fill", "externaldrive.fill", "sparkles"];
+      const todayIso = toISODate(new Date());
 
       openSheet(`
         <div class="sheet-head"><h3>${existing ? "Görev Detayı" : "Yeni Görev"}</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
@@ -1951,7 +2212,20 @@
             <input id="tDays" class="form-input" type="number" inputmode="numeric" min="1" value="${existing ? existing.intervalDays : 7}" />
           </div>
         </div>
-        ${existing ? `<div class="form-group"><label>Tamamlama Notu (isteğe bağlı)</label><input id="tNote" class="form-input" type="text" placeholder="Ör. Yeni filtre takıldı" /></div>` : ""}
+        ${existing ? `<div class="form-group"><label>Tamamlama Notu (isteğe bağlı)</label><input id="tNote" class="form-input" type="text" placeholder="Ör. Yeni filtre takıldı" /></div>` : `
+          <div class="form-group">
+            <label>En Son Ne Zaman Yapıldı?</label>
+            <select id="tInitialState" class="form-select" onchange="toggleTaskDateInput()">
+              <option value="due" selected>Henüz Yapmadım (Vakti Geldi)</option>
+              <option value="today">Bugün Yaptım</option>
+              <option value="custom">Tarih Seç</option>
+            </select>
+          </div>
+          <div id="tCustomDateWrap" class="form-group" style="display:none;">
+            <label>Son Yapılma Tarihi</label>
+            <input id="tCustomDate" class="form-input" type="date" max="${todayIso}" value="${todayIso}" />
+          </div>
+        `}
         <div class="form-group">
           <label>İkon</label>
           <div class="icon-picker">
@@ -1971,6 +2245,12 @@
       `);
     }
 
+    function toggleTaskDateInput() {
+      const val = document.getElementById("tInitialState")?.value;
+      const wrap = document.getElementById("tCustomDateWrap");
+      if (wrap) wrap.style.display = val === "custom" ? "block" : "none";
+    }
+
     function pickTaskIcon(ico, el) {
       pickedIcon = ico;
       document.querySelectorAll(".icon-opt").forEach((b) => b.classList.remove("active"));
@@ -1986,14 +2266,33 @@
     function saveTask(taskId) {
       const name = document.getElementById("tName").value.trim();
       const intervalDays = Math.max(1, Math.round(Number(document.getElementById("tDays").value) || 7));
-      if (!name) return;
+      if (!name) {
+        showToast("Lütfen bir görev adı girin.");
+        return;
+      }
       undoSnapshot = JSON.stringify(data);
       if (taskId) {
         const t = data.tasks.find((x) => x.id === taskId);
         if (t) { t.name = name; t.intervalDays = intervalDays; t.symbol = pickedIcon; }
       } else {
-        const today = toISODate(new Date());
-        data.tasks.push({ id: `task-${Date.now()}`, name, intervalDays, lastDone: today, symbol: pickedIcon, history: [{ date: today, note: "" }] });
+        const today = startOfDay(new Date());
+        const todayIso = toISODate(today);
+        const initState = document.getElementById("tInitialState")?.value || "due";
+        let lastDone = addDaysISO(today, -intervalDays);
+        let history = [];
+        if (initState === "today") {
+          lastDone = todayIso;
+          history = [{ date: todayIso, note: "" }];
+        } else if (initState === "custom") {
+          const pickedDate = document.getElementById("tCustomDate")?.value;
+          if (!pickedDate) {
+            showToast("Lütfen geçerli bir tarih seçin.");
+            return;
+          }
+          lastDone = pickedDate;
+          history = [{ date: pickedDate, note: "" }];
+        }
+        data.tasks.push({ id: `task-${Date.now()}`, name, intervalDays, lastDone, symbol: pickedIcon, history });
       }
       commitData(true);
       render();
@@ -2010,9 +2309,13 @@
       showToast("Görev silindi.", true);
     }
 
+    let pickedSubIcon = "music.note";
     function openSubSheet(subId) {
       const existing = subId ? data.subscriptions.find((s) => s.id === subId) : null;
-      const cur = data.settings.currency;
+      const cur = data.settings.currency || "Ft";
+      pickedSubIcon = existing ? (existing.symbol || "creditcard.fill") : "music.note";
+      const curCycle = existing ? existing.cycle : "monthly";
+      const curMonth = existing && existing.billingMonth ? Number(existing.billingMonth) : (new Date().getMonth() + 1);
       openSheet(`
         <div class="sheet-head"><h3>${existing ? "Abonelik Düzenle" : "Yeni Abonelik / Deneme"}</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
         <div class="form-group">
@@ -2032,9 +2335,9 @@
         <div class="form-row-2">
           <div class="form-group">
             <label>Döngü</label>
-            <select id="sCycle" class="form-select">
-              <option value="monthly" ${!existing || existing.cycle === "monthly" ? "selected" : ""}>Aylık</option>
-              <option value="yearly" ${existing && existing.cycle === "yearly" ? "selected" : ""}>Yıllık</option>
+            <select id="sCycle" class="form-select" onchange="toggleSubMonthField()">
+              <option value="monthly" ${curCycle === "monthly" ? "selected" : ""}>Aylık</option>
+              <option value="yearly" ${curCycle === "yearly" ? "selected" : ""}>Yıllık</option>
             </select>
           </div>
           <div class="form-group">
@@ -2045,6 +2348,18 @@
               <option value="amber" ${existing && existing.color === "amber" ? "selected" : ""}>Kehribar</option>
               <option value="coral" ${existing && existing.color === "coral" ? "selected" : ""}>Mercan</option>
             </select>
+          </div>
+        </div>
+        <div id="sMonthWrap" class="form-group" style="display:${curCycle === "yearly" ? "block" : "none"};">
+          <label>Fatura Ayı (Yıllık yenileme)</label>
+          <select id="sMonth" class="form-select">
+            ${TR_MONTHS_FULL.map((mName, idx) => `<option value="${idx + 1}" ${curMonth === idx + 1 ? "selected" : ""}>${mName}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>İkon</label>
+          <div class="icon-picker">
+            ${SUB_ICONS.map((ico) => `<button type="button" class="icon-opt sub-ico-opt ${ico === pickedSubIcon ? "active" : ""}" onclick="pickSubIcon('${ico}', this)">${getIconSvg(ico)}</button>`).join("")}
           </div>
         </div>
         <label class="toggle-row">
@@ -2058,20 +2373,53 @@
       `);
     }
 
+    function toggleSubMonthField() {
+      const cyc = document.getElementById("sCycle")?.value;
+      const wrap = document.getElementById("sMonthWrap");
+      if (wrap) wrap.style.display = cyc === "yearly" ? "block" : "none";
+    }
+
+    function pickSubIcon(ico, el) {
+      pickedSubIcon = ico;
+      document.querySelectorAll(".sub-ico-opt").forEach((b) => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
     function saveSub(subId) {
+      const cur = data.settings.currency || "Ft";
       const name = document.getElementById("sName").value.trim();
-      const amount = Math.round(Number(document.getElementById("sAmt").value) || 0);
+      const amount = roundMoney(Number(document.getElementById("sAmt").value), cur);
       const billingDay = Math.max(1, Math.min(31, Math.round(Number(document.getElementById("sDay").value) || 1)));
       const cycle = document.getElementById("sCycle").value === "yearly" ? "yearly" : "monthly";
+      const billingMonth = cycle === "yearly" ? Math.max(1, Math.min(12, Math.round(Number(document.getElementById("sMonth")?.value) || 1))) : undefined;
       const color = document.getElementById("sColor").value;
       const isTrial = document.getElementById("sTrial").checked;
-      if (!name || amount <= 0) return;
+      if (!name) {
+        showToast("Lütfen hizmet adını girin.");
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast("Lütfen geçerli bir tutar girin.");
+        return;
+      }
       undoSnapshot = JSON.stringify(data);
       if (subId) {
         const s = data.subscriptions.find((x) => x.id === subId);
-        if (s) { s.name = name; s.amount = amount; s.billingDay = billingDay; s.cycle = cycle; s.color = color; s.isTrial = isTrial; }
+        if (s) {
+          s.name = name;
+          s.amount = amount;
+          s.billingDay = billingDay;
+          s.cycle = cycle;
+          s.color = color;
+          s.isTrial = isTrial;
+          s.symbol = pickedSubIcon;
+          if (cycle === "yearly") s.billingMonth = billingMonth;
+          else delete s.billingMonth;
+        }
       } else {
-        data.subscriptions.push({ id: `sub-${Date.now()}`, name, amount, billingDay, cycle, isTrial, billingMonth: new Date().getMonth() + 1, symbol: isTrial ? "play.rectangle.fill" : "creditcard.fill", color });
+        const newSub = { id: `sub-${Date.now()}`, name, amount, billingDay, cycle, isTrial, symbol: pickedSubIcon, color };
+        if (cycle === "yearly") newSub.billingMonth = billingMonth;
+        data.subscriptions.push(newSub);
       }
       commitData(true);
       render();
@@ -2089,7 +2437,8 @@
     }
 
     function openSettingsSheet() {
-      const cur = data.settings.currency;
+      const cur = data.settings.currency || "Ft";
+      const resetDay = Math.max(1, Math.min(28, Number(data.settings.budgetResetDay) || 15));
       openSheet(`
         <div class="sheet-head"><h3>Ayarlar &amp; Canlı Widget</h3><button class="sheet-close" onclick="closeSheet()">✕</button></div>
         <div class="form-row-2">
@@ -2104,9 +2453,15 @@
             </select>
           </div>
         </div>
+        <div class="form-group">
+          <label>Bütçe Yenilenme Günü (1-28)</label>
+          <input id="cfgResetDay" class="form-input" type="number" inputmode="numeric" min="1" max="28" value="${resetDay}" />
+        </div>
         <div class="muted-note">
           <strong>Canlı iPhone Widget Senkronizasyonu (GitHub Gist)</strong><br/>
-          Bilgiler yalnızca bu cihazda saklanır. Kaydettiğinde her harcama ve görev anında gizli Gist'ine yazılır ve Scriptable widget'ın otomatik güncellenir.
+          Bilgiler yalnızca bu cihazda saklanır. Kaydettiğinde her harcama ve görev gizli Gist'ine yazılır ve widget güncellenir.
+          ${lastSyncAt ? `<br/><span style="color:var(--emerald);font-weight:700;">Son eşitleme: ${escapeHtml(lastSyncAt)}</span>` : ""}
+          ${lastSyncError ? `<br/><span style="color:var(--coral);font-weight:700;">Son hata: ${escapeHtml(lastSyncError)}</span>` : ""}
         </div>
         <div class="form-group">
           <label>Private Gist ID</label>
@@ -2118,7 +2473,7 @@
         </div>
         <div class="form-group">
           <label>Uygulama Linki (Widget dokununca açılacak)</label>
-          <input id="cfgPwaUrl" class="form-input" type="url" value="${escapeHtml(syncCfg.pwaUrl || "")}" placeholder="https://kullanici.github.io/yasam-radari/" />
+          <input id="cfgPwaUrl" class="form-input" type="url" value="${escapeHtml(syncCfg.pwaUrl || "")}" placeholder="https://poyzi06.github.io" />
         </div>
         <div class="btn-row">
           <button class="btn primary" onclick="saveSettingsSheet()">Kaydet</button>
@@ -2127,15 +2482,26 @@
         <div class="btn-row">
           <button class="btn" style="flex-basis:100%;" onclick="copyWidgetConfig()">Widget Ayarlarını Kopyala</button>
           <button class="btn" onclick="exportJson()">JSON İndir</button>
+          <button class="btn" onclick="triggerImportJson()">JSON Yükle</button>
+          <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" onchange="handleImportJson(event)" />
+        </div>
+        <div class="btn-row">
           <button class="btn danger" onclick="resetToDemo()">Örneğe Dön</button>
         </div>
       `);
     }
 
     function saveSettingsSheet() {
-      const budget = Math.round(Number(document.getElementById("cfgBudget").value) || 0);
-      if (budget > 0) data.settings.monthlyBudget = budget;
-      data.settings.currency = document.getElementById("cfgCur").value;
+      const budget = Number(document.getElementById("cfgBudget").value);
+      const cur = document.getElementById("cfgCur").value;
+      const resetDay = Math.max(1, Math.min(28, Math.round(Number(document.getElementById("cfgResetDay").value) || 15)));
+      const prevResetDay = Number(data.settings.budgetResetDay) || 15;
+      if (Number.isFinite(budget) && budget > 0) data.settings.monthlyBudget = roundMoney(budget, cur);
+      data.settings.currency = cur;
+      data.settings.budgetResetDay = resetDay;
+      if (prevResetDay !== resetDay) {
+        data.currentCycle = getBudgetCycleBounds(new Date(), resetDay).cycleKey;
+      }
       saveSyncConfig({
         gistId: document.getElementById("cfgGistId").value.trim(),
         token: document.getElementById("cfgToken").value.trim(),
@@ -2164,7 +2530,7 @@
       const gistId = document.getElementById("cfgGistId").value.trim();
       const token = document.getElementById("cfgToken").value.trim();
       const pwaUrl = document.getElementById("cfgPwaUrl").value.trim();
-      const snippet = `const GIST_ID = "${gistId}";\nconst GITHUB_TOKEN = "${token}";\nconst PWA_URL = "${pwaUrl}";`;
+      const snippet = `const GIST_ID = ${JSON.stringify(gistId)};\nconst GITHUB_TOKEN = ${JSON.stringify(token)};\nconst PWA_URL = ${JSON.stringify(pwaUrl)};`;
       try {
         await navigator.clipboard.writeText(snippet);
         showToast("Widget ayar satırları kopyalandı ✓");
@@ -2180,7 +2546,41 @@
       a.href = url;
       a.download = "life-radar-data.json";
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function triggerImportJson() {
+      document.getElementById("importJsonInput")?.click();
+    }
+
+    function handleImportJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !parsed.settings || !Array.isArray(parsed.tasks)) {
+            showToast("Geçersiz JSON dosyası.");
+            return;
+          }
+          undoSnapshot = JSON.stringify(data);
+          data = parsed;
+          if (!Array.isArray(data.expenses)) data.expenses = [];
+          if (!Array.isArray(data.subscriptions)) data.subscriptions = [];
+          if (!Array.isArray(data.history)) data.history = [];
+          if (!data.settings.budgetResetDay) data.settings.budgetResetDay = 15;
+          if (!data.settings.fxRates) data.settings.fxRates = { "€_Ft": 405, "$_Ft": 385, "₺_Ft": 11 };
+          rolloverCycleIfNeeded(data, new Date());
+          commitData(true);
+          render();
+          closeSheet();
+          showToast("Yedek başarıyla yüklendi ✓", true);
+        } catch (_) {
+          showToast("JSON okunamadı.");
+        }
+      };
+      reader.readAsText(file);
     }
 
     function resetToDemo() {
@@ -2192,7 +2592,7 @@
     }
 
     // =========================================================================
-    // Başlatma & Service Worker
+    // Başlatma, Yaşam Döngüsü & Service Worker
     // =========================================================================
     applyTheme();
     syncState = syncCfg.gistId && syncCfg.token ? "synced" : "local";
@@ -2200,6 +2600,20 @@
     if (syncCfg.gistId && syncCfg.token) {
       pullFromGist(true);
     }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        flushPendingSync();
+      } else if (document.visibilityState === "visible") {
+        if (rolloverCycleIfNeeded(data, new Date())) {
+          localStorage.setItem(DATA_KEY, JSON.stringify(data));
+          render();
+        }
+        if (syncCfg.gistId && syncCfg.token) pullFromGist(true);
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      flushPendingSync();
+    });
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});

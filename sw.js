@@ -1,4 +1,4 @@
-const CACHE_NAME = "yasam-radari-shell-v1";
+const CACHE_NAME = "yasam-radari-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,13 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        APP_SHELL.map((url) =>
+          cache.add(new Request(url, { cache: "reload" })).catch(() => null)
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -34,6 +40,29 @@ self.addEventListener("fetch", (event) => {
   if (url.hostname === "api.github.com" || url.origin !== self.location.origin) {
     return;
   }
+
+  const isHtmlNav =
+    req.mode === "navigate" ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith("/index.html");
+
+  if (isHtmlNav) {
+    // Network-first for HTML so updates show immediately on relaunch
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-first for static assets (icons, manifest)
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
